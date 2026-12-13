@@ -297,12 +297,19 @@
         </span>
       </div>
 
-      <!-- Right Header Controls: Single GPS Status Button -->
+      <!-- Right Header Controls: GPS Status + Auth Account Pill -->
       <div class="flex items-center gap-2">
         <button id="btn-gps-status" type="button" class="tactile-btn rounded-full px-3 py-1.5 liquid-glass-subtle hover:border-tan/50 flex items-center gap-2" title="Ketuk untuk cek izin GPS">
           <span id="gps-dot" class="w-2 h-2 rounded-full bg-tan inline-block shadow-[0_0_8px_#C8A986]"></span>
           <span id="gps-text" class="font-mono text-[10px] font-semibold tracking-wider text-ink tabular-nums">
             GPS: STANDBY
+          </span>
+        </button>
+
+        <button id="btn-auth-pill" type="button" class="tactile-btn rounded-full px-3 py-1.5 liquid-glass-subtle hover:border-tan/50 flex items-center gap-1.5" title="Akun Google MAURUN">
+          <span id="auth-dot" class="w-2 h-2 rounded-full bg-stone inline-block"></span>
+          <span id="auth-pill-text" class="font-mono text-[10px] font-bold tracking-wider text-tanLight uppercase max-w-[96px] truncate">
+            MASUK
           </span>
         </button>
       </div>
@@ -989,13 +996,27 @@
         shareCanvas: document.getElementById('share-canvas')
       };
 
+      function getActiveUidSuffix() {
+        return window.__MAURUN_UID__ ? `_${window.__MAURUN_UID__}` : '_guest';
+      }
+
       function getRunsStorageKey() {
-        return RUNS_STORAGE_KEY;
+        return RUNS_STORAGE_KEY + getActiveUidSuffix();
       }
 
       function getFitsStorageKey() {
-        return FITS_STORAGE_KEY;
+        return FITS_STORAGE_KEY + getActiveUidSuffix();
       }
+
+      window.__MAURUN_REFRESH_DATA__ = function () {
+        renderBeranda();
+        if (state.activeTab === 'FIT') {
+          populateFitRunDropdown();
+          renderFitPreviewCanvas();
+        } else if (state.activeTab === 'RIWAYAT') {
+          renderRiwayat();
+        }
+      };
 
       function toRad(deg) {
         return (deg * Math.PI) / 180;
@@ -2303,89 +2324,70 @@
       }
     })();
   </script>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAURUN — Login Google Firebase</title>
-  <style>
-    :root {
-      --bg: #121214;
-      --surface: #18181b;
-      --border: #27272a;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #f97316;
-      --danger: #ef4444;
-      --ok: #22c55e;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-    }
-    h1 { font-size: 20px; letter-spacing: 0.04em; margin-bottom: 6px; }
-    p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
-    button {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--accent);
-      color: #09090b;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    button.secondary {
-      background: transparent;
-      color: var(--text);
-      margin-top: 10px;
-    }
-    .status {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .err { border-color: var(--danger); color: #fca5a5; }
-    .ok { border-color: var(--ok); color: #86efac; }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <h1>MAURUN</h1>
-    <p>Masuk menggunakan akun Google untuk proyek Firebase <strong>maurun-729c4</strong>.</p>
+  <!-- ===================================================================== -->
+  <!-- MODAL: PORTAL AKUN PELARI (GOOGLE FIREBASE AUTH)                      -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-obsidian/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md liquid-glass rounded-3xl p-6 space-y-5 relative">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] font-semibold tracking-widest text-tanLight uppercase">
+            MAURUN • FIREBASE AUTH
+          </div>
+          <h2 class="font-display font-extrabold text-xl uppercase text-ink mt-0.5">
+            PORTAL AKUN PELARI
+          </h2>
+        </div>
+        <button id="btn-close-auth" type="button" class="tactile-btn liquid-glass-subtle rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-stone hover:text-ink">
+          TUTUP
+        </button>
+      </div>
 
-    <button id="btn-google" type="button">Lanjutkan dengan Google</button>
-    <button id="btn-logout" class="secondary" type="button" style="display:none;">Keluar</button>
+      <p class="font-sans text-xs text-stone leading-relaxed">
+        Masuk dengan akun Google untuk menyimpan dan memisahkan log lari serta koleksi Fit Check milik akunmu.
+      </p>
 
-    <div id="status" class="status">Menyiapkan Firebase Auth...</div>
-  </main>
+      <div id="auth-user-card" class="hidden liquid-glass-subtle rounded-2xl p-4 space-y-1.5">
+        <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-tanLight">
+          AKUN AKTIF
+        </div>
+        <div id="auth-user-name" class="font-display font-bold text-base text-ink">
+          -
+        </div>
+        <div id="auth-user-email" class="font-mono text-xs text-stone break-all">
+          -
+        </div>
+        <div id="auth-user-uid" class="font-mono text-[10px] text-stone/70 break-all pt-1">
+          UID: -
+        </div>
+      </div>
 
+      <div id="auth-status-box" class="liquid-glass-subtle rounded-2xl px-3.5 py-2.5 font-mono text-[11px] text-stone leading-relaxed">
+        Menyiapkan koneksi Firebase Auth...
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-google-login" type="button" class="tactile-btn liquid-btn-tan rounded-2xl w-full py-3.5 px-4 font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.96 3v2.49h3.17c1.86-1.71 2.93-4.23 2.93-7.22 0-.42-.04-.84-.13-1.25z"/>
+            <path fill="currentColor" d="M12.17 22c2.65 0 4.88-.88 6.51-2.38l-3.17-2.49c-.88.59-2.01.94-3.34.94-2.57 0-4.74-1.73-5.52-4.06H3.38v2.56C5 19.79 8.33 22 12.17 22z"/>
+            <path fill="currentColor" d="M6.65 14.01c-.2-.59-.31-1.22-.31-1.88s.11-1.29.31-1.88V7.69H3.38A9.83 9.83 0 0 0 2.34 12.13c0 1.59.38 3.09 1.04 4.44l3.27-2.56z"/>
+            <path fill="currentColor" d="M12.17 6.19c1.44 0 2.74.5 3.76 1.47l2.82-2.82C17.04 3.25 14.82 2.26 12.17 2.26 8.33 2.26 5 4.47 3.38 7.69l3.27 2.56c.78-2.33 2.95-4.06 5.52-4.06z"/>
+          </svg>
+          <span>LANJUTKAN DENGAN GOOGLE</span>
+        </button>
+
+        <button id="btn-google-logout" type="button" class="hidden tactile-btn liquid-glass-subtle hover:border-alertRed/60 rounded-2xl w-full py-3 px-4 font-mono text-xs font-bold uppercase tracking-wider text-alertRed">
+          KELUAR DARI AKUN
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE AUTH MODULE (PROJECT: maurun-729c4)                          -->
+  <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -2408,51 +2410,107 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-    const btnGoogle = document.getElementById("btn-google");
-    const btnLogout = document.getElementById("btn-logout");
-    const statusEl = document.getElementById("status");
+    const btnAuthPill = document.getElementById("btn-auth-pill");
+    const authDot = document.getElementById("auth-dot");
+    const authPillText = document.getElementById("auth-pill-text");
+    const authModal = document.getElementById("auth-modal");
+    const btnCloseAuth = document.getElementById("btn-close-auth");
+    const authUserCard = document.getElementById("auth-user-card");
+    const authUserName = document.getElementById("auth-user-name");
+    const authUserEmail = document.getElementById("auth-user-email");
+    const authUserUid = document.getElementById("auth-user-uid");
+    const authStatusBox = document.getElementById("auth-status-box");
+    const btnGoogleLogin = document.getElementById("btn-google-login");
+    const btnGoogleLogout = document.getElementById("btn-google-logout");
 
-    function setStatus(text, type = "") {
-      statusEl.textContent = text;
-      statusEl.className = `status ${type}`.trim();
+    function setAuthStatus(msg, isError = false) {
+      if (!authStatusBox) return;
+      authStatusBox.textContent = msg;
+      authStatusBox.className = isError
+        ? "liquid-glass-subtle rounded-2xl px-3.5 py-2.5 font-mono text-[11px] text-alertRed border-alertRed/40 leading-relaxed"
+        : "liquid-glass-subtle rounded-2xl px-3.5 py-2.5 font-mono text-[11px] text-stone leading-relaxed";
     }
 
-    btnGoogle.addEventListener("click", async () => {
-      btnGoogle.disabled = true;
-      setStatus("Membuka login Google...");
-      try {
-        const result = await signInWithPopup(auth, provider);
-        setStatus(`Berhasil masuk sebagai:\n${result.user.displayName || "Pengguna"}\n${result.user.email || ""}`, "ok");
-      } catch (err) {
-        setStatus(`Gagal login:\n${err.code || ""} — ${err.message || err}`, "err");
-      } finally {
-        btnGoogle.disabled = false;
-      }
-    });
+    if (btnAuthPill) {
+      btnAuthPill.addEventListener("click", () => {
+        authModal.classList.remove("hidden");
+      });
+    }
 
-    btnLogout.addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        setStatus("Sudah keluar.");
-      } catch (err) {
-        setStatus(`Gagal keluar:\n${err.message || err}`, "err");
-      }
-    });
+    if (btnCloseAuth) {
+      btnCloseAuth.addEventListener("click", () => {
+        authModal.classList.add("hidden");
+      });
+    }
+
+    if (authModal) {
+      authModal.addEventListener("click", (e) => {
+        if (e.target === authModal) authModal.classList.add("hidden");
+      });
+    }
+
+    if (btnGoogleLogin) {
+      btnGoogleLogin.addEventListener("click", async () => {
+        btnGoogleLogin.disabled = true;
+        setAuthStatus("Membuka jendela login Google...");
+        try {
+          const result = await signInWithPopup(auth, provider);
+          setAuthStatus(`Berhasil masuk sebagai ${result.user.displayName || result.user.email}.`);
+          authModal.classList.add("hidden");
+        } catch (err) {
+          setAuthStatus(`Gagal login (${err.code || "error"}): ${err.message || err}`, true);
+        } finally {
+          btnGoogleLogin.disabled = false;
+        }
+      });
+    }
+
+    if (btnGoogleLogout) {
+      btnGoogleLogout.addEventListener("click", async () => {
+        btnGoogleLogout.disabled = true;
+        try {
+          await signOut(auth);
+          setAuthStatus("Berhasil keluar dari akun.");
+        } catch (err) {
+          setAuthStatus(`Gagal keluar: ${err.message || err}`, true);
+        } finally {
+          btnGoogleLogout.disabled = false;
+        }
+      });
+    }
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        btnGoogle.style.display = "none";
-        btnLogout.style.display = "block";
-        setStatus(`Aktif:\n${user.displayName || "Pengguna"}\n${user.email || ""}\nUID: ${user.uid}`, "ok");
+        window.__MAURUN_UID__ = user.uid;
+        authDot.className = "w-2 h-2 rounded-full bg-tanLight inline-block shadow-[0_0_8px_#DFC29E]";
+        const firstName = (user.displayName || user.email || "PELARI").split(" ")[0].toUpperCase();
+        authPillText.textContent = firstName;
+
+        authUserCard.classList.remove("hidden");
+        authUserName.textContent = user.displayName || "Pelari MAURUN";
+        authUserEmail.textContent = user.email || "";
+        authUserUid.textContent = `UID: ${user.uid}`;
+
+        btnGoogleLogin.classList.add("hidden");
+        btnGoogleLogout.classList.remove("hidden");
+        setAuthStatus("Sesi Google aktif. Riwayat lari dan Fit Check tersinkron ke akun ini.");
       } else {
-        btnGoogle.style.display = "block";
-        btnLogout.style.display = "none";
-        setStatus("Belum masuk. Klik tombol di atas.");
+        window.__MAURUN_UID__ = null;
+        authDot.className = "w-2 h-2 rounded-full bg-stone inline-block";
+        authPillText.textContent = "MASUK";
+
+        authUserCard.classList.add("hidden");
+        btnGoogleLogin.classList.remove("hidden");
+        btnGoogleLogout.classList.add("hidden");
+        setAuthStatus("Mode Tamu aktif. Masuk dengan Google untuk menyimpan data per akun.");
+      }
+
+      if (typeof window.__MAURUN_REFRESH_DATA__ === "function") {
+        window.__MAURUN_REFRESH_DATA__();
       }
     });
   </script>
-</body>
-</html>
 </body>
 </html>
