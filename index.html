@@ -6,12 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0B0B0A" />
-  <title>MAURUN — Liquid Glass Run Telemetry &amp; Fit Studio</title>
-
-  <!-- Google Fonts: Syne + Plus Jakarta Sans + JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <title>MAURUN — Liquid Glass Run Telemetry & Fit Studio</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -27,22 +22,27 @@
             tanLight: '#DFC29E',
             tanDark: '#9A7D5E',
             ink: '#F6F2EC',
-            stone: '#A49B8E',
+            muted: '#A89B8E',
             alertRed: '#E05246'
           },
           fontFamily: {
-            display: ['"Syne"', 'sans-serif'],
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
+            display: ['Syne', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
           }
         }
       }
     };
   </script>
 
-  <!-- Leaflet.js CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
   <style>
     :root {
@@ -70,808 +70,504 @@
       overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Static Ambient Warm Mocha Refraction Backdrop (Smooth Android GPU Performance) */
-    .ambient-stage {
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      contain: strict;
       background:
-        radial-gradient(circle at 12% 10%, rgba(200, 169, 134, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 88% 34%, rgba(223, 194, 158, 0.14) 0%, transparent 44%),
-        radial-gradient(circle at 38% 86%, rgba(154, 125, 94, 0.20) 0%, transparent 50%),
-        #0B0B0A;
+        radial-gradient(circle at 12% 8%, rgba(200, 169, 134, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(200, 169, 134, 0.09), transparent 46%),
+        linear-gradient(180deg, #0B0B0A 0%, #100F0D 100%);
     }
 
-    /* Optimized Liquid Glass Surface */
     .liquid-glass {
       position: relative;
-      background: linear-gradient(155deg, rgba(34, 31, 27, 0.84) 0%, rgba(18, 17, 15, 0.80) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      contain: layout style paint;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(200, 169, 134, 0.055) 100%);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        0 12px 28px -10px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 0 rgba(255, 245, 232, 0.22),
-        inset 0 -1px 0 0 rgba(200, 169, 134, 0.08);
+        0 12px 32px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(200, 169, 134, 0.10);
     }
 
-    /* 1px Specular Gradient Rim */
     .liquid-glass::before {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
       padding: 1px;
-      background: linear-gradient(
-        145deg,
-        rgba(223, 194, 158, 0.38) 0%,
-        rgba(200, 169, 134, 0.12) 45%,
-        rgba(255, 255, 255, 0.04) 75%,
-        rgba(200, 169, 134, 0.22) 100%
-      );
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(200, 169, 134, 0.12) 45%, rgba(255, 255, 255, 0.05));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
     }
 
-    /* Lightweight Inner Glass Card */
     .liquid-glass-subtle {
       position: relative;
-      background: linear-gradient(160deg, rgba(255, 245, 232, 0.07) 0%, rgba(255, 245, 232, 0.025) 100%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(20, 19, 17, 0.72) 100%);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
       border: 1px solid rgba(200, 169, 134, 0.18);
-      box-shadow: inset 0 1px 0 0 rgba(255, 248, 238, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    /* Floating Header & Bottom Dock Surface */
-    .liquid-glass-nav {
-      background: linear-gradient(155deg, rgba(32, 29, 25, 0.90) 0%, rgba(16, 15, 13, 0.88) 100%);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(223, 194, 158, 0.28);
-      box-shadow:
-        0 10px 24px -6px rgba(0, 0, 0, 0.78),
-        inset 0 1px 0 0 rgba(255, 245, 232, 0.22);
+    .liquid-nav-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: linear-gradient(180deg, rgba(16, 15, 13, 0.82) 0%, rgba(11, 11, 10, 0.96) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-top: 1px solid rgba(200, 169, 134, 0.22);
+      padding-bottom: max(10px, var(--safe-bottom));
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
-    /* Warm Mocha Liquid Button */
     .liquid-btn-tan {
       position: relative;
-      background: linear-gradient(135deg, #DFC29E 0%, #C8A986 55%, #B08E6B 100%);
+      background: linear-gradient(135deg, #DFC29E 0%, #C8A986 52%, #A98967 100%);
       color: #0B0B0A;
+      border: 1px solid rgba(255, 255, 255, 0.45);
       box-shadow:
-        0 10px 26px -6px rgba(200, 169, 134, 0.42),
-        inset 0 1.5px 1px rgba(255, 252, 246, 0.65),
-        inset 0 -1.5px 2px rgba(74, 54, 34, 0.35);
+        0 8px 24px rgba(200, 169, 134, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .liquid-btn-tan:hover {
-      background: linear-gradient(135deg, #E8CEAE 0%, #D3B592 55%, #BC9B77 100%);
+    .liquid-btn-tan:active {
+      transform: scale(0.97);
     }
 
-    /* Tactile Press */
     .tactile-btn {
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, background 0.18s ease;
-      user-select: none;
-      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
     .tactile-btn:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
-    /* Floating Navigation Capsule */
     .nav-pill-active {
-      background: linear-gradient(150deg, rgba(223, 194, 158, 0.24) 0%, rgba(200, 169, 134, 0.1) 100%);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 246, 234, 0.36),
-        0 4px 14px rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(223, 194, 158, 0.35);
+      background: linear-gradient(135deg, rgba(200, 169, 134, 0.26), rgba(200, 169, 134, 0.10));
+      border: 1px solid rgba(200, 169, 134, 0.48);
       color: #DFC29E;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(200, 169, 134, 0.28); border-radius: 9999px; }
-
-    /* Leaflet Dark Map Overrides */
     .leaflet-container {
-      background: #080807 !important;
+      background: #0E0D0C !important;
       font-family: 'JetBrains Mono', monospace !important;
     }
     .leaflet-control-attribution {
       background: rgba(11, 11, 10, 0.72) !important;
-      color: #A49B8E !important;
+      color: #A89B8E !important;
       font-size: 9px !important;
-      border-top-left-radius: 10px;
-      padding: 2px 6px !important;
     }
-    .leaflet-control-attribution a { color: #C8A986 !important; }
-    .leaflet-control-zoom {
-      border: 1px solid rgba(200, 169, 134, 0.24) !important;
-      border-radius: 14px !important;
-      overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
-    }
-    .leaflet-control-zoom a {
-      background-color: rgba(22, 20, 18, 0.85) !important;
-      color: #F6F2EC !important;
-      border-bottom: 1px solid rgba(200, 169, 134, 0.16) !important;
-      width: 32px !important;
-      height: 32px !important;
-      line-height: 30px !important;
-      font-family: 'JetBrains Mono', monospace !important;
-    }
-    .leaflet-control-zoom a:hover {
-      background-color: #C8A986 !important;
-      color: #0B0B0A !important;
+    .leaflet-control-attribution a {
+      color: #C8A986 !important;
     }
 
-    /* Live Runner Reticle */
     .runner-reticle {
-      position: relative;
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(200, 169, 134, 0.28);
+      border: 2px solid #DFC29E;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 18px rgba(200, 169, 134, 0.75);
     }
     .runner-reticle-core {
-      width: 11px;
-      height: 11px;
-      border-radius: 9999px;
-      background: #DFC29E;
-      border: 2px solid #0B0B0A;
-      box-shadow: 0 0 8px rgba(223, 194, 158, 0.75);
-      z-index: 2;
-    }
-    .runner-reticle-ring {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      border: 1.5px solid #C8A986;
-      opacity: 0;
-      transform: scale(0.7);
-      pointer-events: none;
-    }
-    body.is-running .runner-reticle-ring {
-      will-change: transform, opacity;
-      animation: reticlePulse 2s ease-out infinite;
-    }
-    @keyframes reticlePulse {
-      0% { transform: scale(0.6); opacity: 0.9; }
-      100% { transform: scale(1.9); opacity: 0; }
-    }
-
-    .start-beacon {
-      width: 12px;
-      height: 12px;
+      width: 8px;
+      height: 8px;
       border-radius: 9999px;
       background: #F6F2EC;
-      border: 2.5px solid #0B0B0A;
-      box-shadow: 0 0 10px rgba(246, 242, 236, 0.6);
     }
 
-    /* Hold-to-Finish Progress Fill */
-    .hold-fill {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(224, 82, 70, 0.85), rgba(224, 82, 70, 0.95));
-      transform-origin: left center;
-      transform: scaleX(0);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .pt-safe { padding-top: max(12px, var(--safe-top)); }
-    .pb-dock-safe { padding-bottom: calc(114px + var(--safe-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-obsidian text-ink flex flex-col min-h-screen relative">
+<body class="bg-obsidian text-ink antialiased selection:bg-tan selection:text-obsidian">
 
-  <!-- Static Ambient Warm Mocha Refraction Layer -->
-  <div class="ambient-stage" aria-hidden="true"></div>
-
-  <!-- ===================================================================== -->
-  <!-- FLOATING LIQUID GLASS TOP HEADER                                      -->
-  <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 pt-safe px-3 sm:px-4 pb-2">
-    <div class="max-w-3xl mx-auto liquid-glass-nav rounded-full px-4 py-2.5 flex items-center justify-between gap-2">
-      <!-- MAURUN Clean Brand Mark -->
-      <div class="flex items-baseline gap-2.5 pl-1">
-        <span class="font-display font-extrabold text-base sm:text-lg tracking-wider leading-none text-ink">
-          MAURUN
-        </span>
-        <span class="font-mono text-[9px] tracking-widest text-stone/80 hidden sm:inline">
-          by Liant Graph
-        </span>
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-40 w-full px-4 pt-3 pb-2.5 bg-obsidian/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl liquid-glass flex items-center justify-center border border-tan/40">
+          <span class="font-display font-extrabold text-sm tracking-tighter text-tanLight">M</span>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-base tracking-[0.14em] text-ink leading-none">MAURUN</h1>
+          <p class="font-mono text-[9px] tracking-[0.22em] text-muted uppercase mt-0.5">LIQUID TELEMETRY</p>
+        </div>
       </div>
 
-      <!-- Right Header Controls: GPS Status + Account Pill -->
-      <div class="flex items-center gap-2">
-        <button id="btn-gps-status" type="button" class="tactile-btn rounded-full px-3 py-1.5 liquid-glass-subtle hover:border-tan/50 flex items-center gap-2" title="Ketuk untuk cek izin GPS">
-          <span id="gps-dot" class="w-2 h-2 rounded-full bg-tan inline-block shadow-[0_0_8px_#C8A986]"></span>
-          <span id="gps-text" class="font-mono text-[10px] font-semibold tracking-wider text-ink tabular-nums">
-            GPS: STANDBY
-          </span>
+      <div class="flex items-center gap-1.5">
+        <!-- GPS Status Chip -->
+        <button id="btnGpsChip" type="button" class="tactile-btn px-2.5 py-1.5 rounded-full liquid-glass-subtle flex items-center gap-1.5 text-[10px] font-mono tracking-wider text-tanLight">
+          <span id="gpsDot" class="w-1.5 h-1.5 rounded-full bg-tan animate-pulse"></span>
+          <span id="gpsChipText">GPS SIAP</span>
         </button>
 
-        <button id="btn-account-pill" type="button" class="tactile-btn rounded-full px-3 py-1.5 liquid-glass-subtle hover:border-tan/50 flex items-center gap-2" title="Akun Pengguna">
-          <span id="account-avatar" class="w-4 h-4 rounded-full bg-tan text-obsidian font-mono text-[9px] font-extrabold flex items-center justify-center">
-            T
-          </span>
-          <span id="account-name-pill" class="font-mono text-[10px] font-semibold tracking-wider text-tanLight max-w-[78px] truncate">
-            MASUK
-          </span>
+        <!-- Account Pill -->
+        <button id="btnAccountPill" type="button" class="tactile-btn px-2.5 py-1.5 rounded-full liquid-glass flex items-center gap-1.5 text-[10px] font-mono tracking-wider text-ink max-w-[125px]">
+          <img id="accountAvatarImg" src="" alt="" class="w-4 h-4 rounded-full object-cover hidden border border-tan/50" />
+          <span id="accountDot" class="w-1.5 h-1.5 rounded-full bg-muted"></span>
+          <span id="accountPillText" class="truncate">MASUK</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- NON-INTRUSIVE LIQUID GLASS TOAST -->
-  <div id="toast-bar" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md liquid-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
-      <span class="w-2 h-2 rounded-full bg-tanLight shrink-0 shadow-[0_0_8px_#DFC29E]"></span>
-      <span id="toast-msg" class="font-mono text-xs font-semibold tracking-wide text-ink">SYSTEM READY</span>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none opacity-0 transition-all duration-200 -translate-y-2">
+    <div class="liquid-glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 border border-tan/40">
+      <span id="toastText" class="font-mono text-[11px] tracking-wider text-ink"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-tanLight shrink-0"></span>
     </div>
-    <button id="btn-toast-close" type="button" class="font-mono text-xs text-stone hover:text-tanLight px-1">✕</button>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 1: BERANDA (LIQUID GLASS OVERVIEW & QUICK LAUNCHER)              -->
-  <!-- ===================================================================== -->
-  <main id="view-beranda" class="relative z-10 flex-1 flex flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-2 pb-dock-safe gap-4">
-    <!-- Hero Glass Card -->
-    <section class="liquid-glass rounded-3xl p-5 sm:p-7">
-      <div class="flex items-center justify-between font-mono text-[10px] tracking-widest text-stone uppercase mb-3">
-        <span class="px-2.5 py-1 rounded-full liquid-glass-subtle text-tanLight">TELEMETRI 01</span>
-        <span id="home-clock" class="tabular-nums">--:-- WIB</span>
+  <!-- MAIN SCROLLABLE WORKSPACE -->
+  <main class="relative z-10 max-w-md mx-auto px-4 pt-4 pb-28 space-y-4">
+
+    <!-- ==================== VIEW 1: BERANDA ==================== -->
+    <section id="view-beranda" class="space-y-4">
+      <!-- Hero Liquid Glass Card -->
+      <div class="liquid-glass rounded-[26px] p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] tracking-[0.24em] text-tan uppercase">TELEMETRI 01</span>
+          <span id="clockBadge" class="font-mono text-[10px] tracking-widest text-muted">00:00 WIB</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 class="font-display font-extrabold text-[30px] leading-[1.02] tracking-tight text-ink uppercase">
+            LARI<br/>TERUKUR.<br/><span class="text-tanLight">GAYA TERARSIP.</span>
+          </h2>
+          <p class="text-xs text-muted leading-relaxed pt-1">
+            Rekam rute, pace per kilometer, dan jarak tempuh langsung lewat GPS browser. Abadikan outfit larimu dalam kartu kaca beresolusi tinggi.
+          </p>
+        </div>
+
+        <!-- 3 KPI Glass Tiles -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="liquid-glass-subtle rounded-2xl p-3">
+            <p class="font-mono text-[9px] tracking-wider text-muted uppercase">TOTAL JARAK</p>
+            <p class="font-display font-extrabold text-xl text-ink mt-1"><span id="kpiTotalKm">0.00</span><span class="font-mono text-[10px] text-tan ml-0.5">KM</span></p>
+          </div>
+          <div class="liquid-glass-subtle rounded-2xl p-3">
+            <p class="font-mono text-[9px] tracking-wider text-muted uppercase">TOTAL SESI</p>
+            <p id="kpiTotalRuns" class="font-display font-extrabold text-xl text-ink mt-1">0</p>
+          </div>
+          <div class="liquid-glass-subtle rounded-2xl p-3">
+            <p class="font-mono text-[9px] tracking-wider text-muted uppercase">AVG PACE</p>
+            <p class="font-display font-extrabold text-lg text-tanLight mt-1"><span id="kpiAvgPace">--:--</span><span class="font-mono text-[9px] text-muted block -mt-1">/KM</span></p>
+          </div>
+        </div>
+
+        <!-- Quick Action Row -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btnQuickStartRun" type="button" class="liquid-btn-tan rounded-2xl py-3.5 px-4 font-mono font-bold text-xs tracking-widest uppercase flex items-center justify-center gap-2">
+            <span>MULAI LARI</span>
+            <span>→</span>
+          </button>
+          <button id="btnQuickFitCheck" type="button" class="tactile-btn liquid-glass-subtle rounded-2xl py-3.5 px-4 font-mono font-semibold text-xs tracking-wider text-ink uppercase flex items-center justify-center gap-2 border border-tan/30">
+            <span>FIT CHECK</span>
+          </button>
+        </div>
       </div>
 
-      <h1 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight leading-[1.02] text-ink">
-        LARI TERUKUR.<br />
-        <span class="text-tanLight">GAYA TERARSIP.</span>
-      </h1>
+      <!-- Recent Activity Card -->
+      <div class="liquid-glass rounded-[24px] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] tracking-[0.2em] text-tan uppercase">SESI TERAKHIR</span>
+          <button id="btnGoRiwayat" type="button" class="font-mono text-[10px] tracking-wider text-tanLight hover:underline">SEMUA RIWAYAT →</button>
+        </div>
+        <div id="homeLatestBox" class="liquid-glass-subtle rounded-2xl p-3.5">
+          <p class="text-xs text-muted">Belum ada catatan lari tersimpan. Mulai sesi pertama untuk merekam rute GPS.</p>
+        </div>
+      </div>
 
-      <p class="font-sans text-xs sm:text-sm text-stone max-w-lg mt-3 leading-relaxed">
-        Rekam rute, pace per kilometer, dan jarak tempuh langsung lewat GPS browser. Abadikan <em>outfit</em> larimu dalam kartu kaca beresolusi tinggi.
+      <p class="text-center font-mono text-[9px] tracking-[0.26em] text-muted/70 uppercase pt-1">
+        MAURUN TELEMETRY — BY LIANT.GRAPH
       </p>
-
-      <!-- 4-Cell Cumulative Stats Glass Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-6">
-        <div class="liquid-glass-subtle rounded-2xl p-3.5">
-          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">TOTAL JARAK</div>
-          <div class="font-mono font-extrabold text-2xl text-tanLight tabular-nums mt-1">
-            <span id="home-total-km">0.00</span> <span class="text-[10px] text-stone font-normal">KM</span>
-          </div>
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl p-3.5">
-          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">TOTAL SESI</div>
-          <div id="home-total-runs" class="font-mono font-extrabold text-2xl text-ink tabular-nums mt-1">0</div>
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl p-3.5">
-          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">AVG PACE</div>
-          <div class="font-mono font-extrabold text-2xl text-ink tabular-nums mt-1">
-            <span id="home-avg-pace">--:--</span> <span class="text-[10px] text-stone font-normal">/KM</span>
-          </div>
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl p-3.5">
-          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">KOLEKSI FIT</div>
-          <div class="font-mono font-extrabold text-2xl text-tan tabular-nums mt-1">
-            <span id="home-fit-count">0</span> <span class="text-[10px] text-stone font-normal">FOTO</span>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- Primary Quick Actions -->
-    <section class="space-y-2.5">
-      <div class="px-1 font-mono text-[10px] font-semibold tracking-widest text-stone uppercase">
-        AKSI CEPAT
+    <!-- ==================== VIEW 2: LARI (GPS TRACKER) ==================== -->
+    <section id="view-lari" class="hidden space-y-3.5">
+      <!-- Live Map Container -->
+      <div class="liquid-glass rounded-[26px] overflow-hidden p-1.5">
+        <div class="relative w-full h-[275px] rounded-[20px] overflow-hidden bg-charcoal">
+          <div id="liveMap" class="w-full h-full z-10"></div>
+
+          <!-- Top Map Overlay Pill -->
+          <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
+            <div class="liquid-glass rounded-full px-3 py-1 flex items-center gap-1.5">
+              <span id="liveStatusDot" class="w-2 h-2 rounded-full bg-muted"></span>
+              <span id="liveStatusLabel" class="font-mono text-[10px] tracking-widest text-ink uppercase">STANDBY</span>
+            </div>
+            <button id="btnCenterGps" type="button" class="pointer-events-auto tactile-btn liquid-glass rounded-full px-3 py-1 font-mono text-[10px] tracking-wider text-tanLight">
+              LOKASI SAYA
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button id="quick-start-gps" type="button" class="tactile-btn liquid-btn-tan rounded-3xl text-left p-5 flex items-center justify-between">
+      <!-- Live Telemetry HUD -->
+      <div class="liquid-glass rounded-[26px] p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
           <div>
-            <div class="font-mono text-[10px] font-bold uppercase tracking-widest opacity-75">GPS LANGSUNG</div>
-            <div class="font-display font-extrabold text-lg uppercase mt-0.5">MULAI LARI SEKARANG</div>
+            <p class="font-mono text-[9px] tracking-[0.22em] text-muted uppercase">JARAK TEMPUH</p>
+            <p class="font-display font-extrabold text-4xl tracking-tight text-ink mt-0.5">
+              <span id="hudDistance">0.00</span> <span class="font-mono text-sm text-tan">KM</span>
+            </p>
           </div>
-          <div class="w-10 h-10 rounded-full bg-obsidian/15 flex items-center justify-center font-mono text-lg font-extrabold">
-            →
+          <div class="text-right">
+            <p class="font-mono text-[9px] tracking-[0.22em] text-muted uppercase">DURASI</p>
+            <p id="hudTimer" class="font-mono font-bold text-2xl text-tanLight mt-1">00:00:00</p>
           </div>
-        </button>
+        </div>
 
-        <button id="quick-start-sim" type="button" class="tactile-btn liquid-glass rounded-3xl text-left p-5 hover:border-tan/50 flex items-center justify-between">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="liquid-glass-subtle rounded-2xl p-2.5">
+            <p class="font-mono text-[9px] tracking-wider text-muted uppercase">PACE SAAT INI</p>
+            <p id="hudCurrentPace" class="font-mono font-bold text-sm text-ink mt-1">--:-- /km</p>
+          </div>
+          <div class="liquid-glass-subtle rounded-2xl p-2.5">
+            <p class="font-mono text-[9px] tracking-wider text-muted uppercase">AVG PACE</p>
+            <p id="hudAvgPace" class="font-mono font-bold text-sm text-tanLight mt-1">--:-- /km</p>
+          </div>
+          <div class="liquid-glass-subtle rounded-2xl p-2.5">
+            <p class="font-mono text-[9px] tracking-wider text-muted uppercase">KALORI</p>
+            <p class="font-mono font-bold text-sm text-ink mt-1"><span id="hudCalories">0</span> kcal</p>
+          </div>
+        </div>
+
+        <!-- Primary Run Controls -->
+        <div id="runControlsIdle" class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btnStartGpsRun" type="button" class="liquid-btn-tan rounded-2xl py-3.5 font-mono font-bold text-xs tracking-widest uppercase">
+            MULAI GPS
+          </button>
+          <button id="btnStartSimRun" type="button" class="tactile-btn liquid-glass-subtle rounded-2xl py-3.5 font-mono font-semibold text-xs tracking-wider text-tanLight uppercase border border-tan/35">
+            SIMULASI RUTE
+          </button>
+        </div>
+
+        <div id="runControlsActive" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btnPauseResumeRun" type="button" class="tactile-btn liquid-glass rounded-2xl py-3.5 font-mono font-bold text-xs tracking-widest text-tanLight uppercase border border-tan/40">
+            JEDA
+          </button>
+          <button id="btnStopSaveRun" type="button" class="liquid-btn-tan rounded-2xl py-3.5 font-mono font-bold text-xs tracking-widest uppercase">
+            SELESAI & SIMPAN
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Split Table -->
+      <div class="liquid-glass rounded-[22px] p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] tracking-[0.2em] text-tan uppercase">SPLIT PER KILOMETER</span>
+          <span id="splitCountBadge" class="font-mono text-[10px] text-muted">0 SPLIT</span>
+        </div>
+        <div id="liveSplitsList" class="space-y-1.5 text-xs font-mono text-muted">
+          <p class="text-[11px]">Split otomatis tercatat setiap 1.00 km.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FIT CHECK STUDIO ==================== -->
+    <section id="view-fit" class="hidden space-y-4">
+      <div class="liquid-glass rounded-[26px] p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
           <div>
-            <div class="font-mono text-[10px] font-semibold uppercase tracking-widest text-tanLight">UJI COBA INDOOR</div>
-            <div class="font-display font-extrabold text-lg uppercase mt-0.5 text-ink">SIMULASI RUTE</div>
+            <span class="font-mono text-[10px] tracking-[0.22em] text-tan uppercase">FIT CHECK STUDIO</span>
+            <h2 class="font-display font-extrabold text-xl text-ink uppercase mt-0.5">KARTU KACA OUTFIT</h2>
           </div>
-          <div class="w-10 h-10 rounded-full liquid-glass-subtle flex items-center justify-center font-mono text-lg font-bold text-tanLight">
-            →
-          </div>
-        </button>
-      </div>
-
-      <button id="quick-fit-check" type="button" class="tactile-btn liquid-glass rounded-3xl w-full text-left p-4 flex items-center justify-between">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl liquid-glass-subtle flex items-center justify-center text-tanLight shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-          </div>
-          <div>
-            <div class="font-display font-bold text-sm uppercase text-ink">FIT CHECK STUDIO</div>
-            <div class="font-sans text-xs text-stone">Foto outfit &amp; sepatu lari dengan overlay telemetri</div>
-          </div>
-        </div>
-        <span class="px-3 py-1.5 rounded-full liquid-glass-subtle font-mono text-[10px] font-bold text-tanLight">BUKA</span>
-      </button>
-    </section>
-
-    <!-- Latest Run Highlight -->
-    <section class="liquid-glass rounded-3xl p-4 sm:p-5">
-      <div class="flex items-center justify-between mb-3">
-        <span class="font-mono text-[10px] font-semibold tracking-widest text-stone uppercase">CATATAN TERAKHIR</span>
-        <button id="home-to-riwayat" type="button" class="font-mono text-[10px] font-semibold text-tanLight hover:underline uppercase">
-          SEMUA RIWAYAT →
-        </button>
-      </div>
-
-      <div id="home-latest-box" class="liquid-glass-subtle rounded-2xl p-4">
-        <div class="font-sans text-xs text-stone">
-          Belum ada catatan lari tersimpan. Ketuk <span class="text-tanLight font-semibold">Mulai Lari Sekarang</span> untuk merekam sesi pertama.
-        </div>
-      </div>
-    </section>
-
-    <!-- Subtle Designer Signature -->
-    <footer class="pt-1 pb-2 text-center">
-      <span class="font-mono text-[10px] tracking-widest text-stone/65">
-        MAURUN TELEMETRY — by Liant Graph
-      </span>
-    </footer>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 2: LARI (INTERACTIVE DARK MAP + FLOATING LIQUID GLASS HUD)       -->
-  <!-- ===================================================================== -->
-  <main id="view-lari" class="hidden relative z-10 flex-1 flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-1 pb-dock-safe gap-3">
-    <!-- Interactive Map Container with Floating Liquid Glass Controls -->
-    <section class="relative w-full h-[43vh] min-h-[260px] rounded-3xl overflow-hidden liquid-glass">
-      <div id="live-map" class="w-full h-full z-10"></div>
-
-      <!-- Top Floating Sensor & Sim Pill Bar -->
-      <div class="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-        <div class="liquid-glass rounded-full px-3 py-1.5 flex items-center gap-2 pointer-events-auto">
-          <span id="tracker-mode-dot" class="w-2 h-2 rounded-full bg-tanLight shadow-[0_0_8px_#DFC29E]"></span>
-          <span id="tracker-mode-text" class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
-            GPS REAL-TIME
-          </span>
+          <span class="font-mono text-[10px] px-2.5 py-1 rounded-full liquid-glass-subtle text-tanLight">1080×1920</span>
         </div>
 
-        <button id="btn-toggle-sim" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-tanLight pointer-events-auto">
-          SIMULASI
-        </button>
-      </div>
+        <!-- Camera / Upload Viewport -->
+        <div class="relative w-full aspect-[3/4] rounded-[22px] overflow-hidden bg-charcoal border border-tan/30 flex items-center justify-center">
+          <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+          <img id="fitPreviewImg" src="" alt="Preview Outfit" class="hidden w-full h-full object-cover" />
 
-      <!-- Bottom Floating Map Utilities -->
-      <div class="absolute bottom-3 inset-x-3 z-20 flex items-end justify-between gap-2 pointer-events-none">
-        <div class="liquid-glass rounded-full px-3 py-1.5 font-mono text-[10px] text-stone tabular-nums">
-          <span id="coord-readout">LAT --.----- • LON ---.-----</span>
-        </div>
-
-        <div class="flex flex-col gap-1.5 items-end pointer-events-auto">
-          <div class="liquid-glass rounded-full px-2.5 py-1 font-mono text-[9px] text-stone flex items-center gap-1.5">
-            <span id="wakelock-dot" class="w-1.5 h-1.5 rounded-full bg-stone"></span>
-            <span id="wakelock-text">LAYAR: STANDBY</span>
+          <div id="fitPlaceholder" class="text-center px-6 space-y-2">
+            <div class="w-12 h-12 rounded-2xl liquid-glass mx-auto flex items-center justify-center text-tanLight font-mono text-lg">+</div>
+            <p class="font-mono text-xs text-ink uppercase tracking-wider">AMBIL FOTO ATAU UNGGAH</p>
+            <p class="text-[11px] text-muted">Kamera langsung atau pilih foto dari galeri HP kamu.</p>
           </div>
 
-          <button id="btn-recenter" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-tanLight inline-block"></span>
-            <span id="recenter-text">AUTO-LOCK</span>
+          <!-- Glass Telemetry Overlay Preview -->
+          <div class="absolute inset-x-3 bottom-3 liquid-glass rounded-2xl p-3 pointer-events-none">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-extrabold text-xs tracking-widest text-ink">MAURUN</span>
+              <span id="overlayCardDate" class="font-mono text-[9px] text-tanLight">14 DES 2026</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-white/15 font-mono">
+              <div>
+                <span class="text-[8px] text-muted block">JARAK</span>
+                <span id="overlayCardKm" class="text-xs font-bold text-ink">5.00 KM</span>
+              </div>
+              <div>
+                <span class="text-[8px] text-muted block">PACE</span>
+                <span id="overlayCardPace" class="text-xs font-bold text-tanLight">05:12 /KM</span>
+              </div>
+              <div>
+                <span class="text-[8px] text-muted block">DURASI</span>
+                <span id="overlayCardDur" class="text-xs font-bold text-ink">26:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camera & Gallery Controls -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnOpenCamera" type="button" class="tactile-btn liquid-glass-subtle rounded-xl py-2.5 font-mono text-[10px] font-semibold tracking-wider text-ink uppercase border border-tan/30">
+            KAMERA
           </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Floating Liquid Glass Telemetry HUD -->
-    <section class="liquid-glass rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
-      <!-- Primary Hero Metrics -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="liquid-glass-subtle rounded-2xl p-3.5 sm:p-4">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[10px] font-semibold tracking-wider text-stone uppercase">JARAK TEMPUH</span>
-            <span class="font-mono text-[10px] font-bold text-tanLight">KM</span>
-          </div>
-          <div id="metric-distance" class="font-mono font-extrabold text-4xl sm:text-5xl tracking-tighter text-tanLight tabular-nums mt-1.5 leading-none">
-            0.00
-          </div>
-        </div>
-
-        <div class="liquid-glass-subtle rounded-2xl p-3.5 sm:p-4">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[10px] font-semibold tracking-wider text-stone uppercase">DURASI</span>
-            <span id="run-state-badge" class="font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-stone uppercase">SIAP</span>
-          </div>
-          <div id="metric-duration" class="font-mono font-extrabold text-2xl sm:text-4xl tracking-tight text-ink tabular-nums mt-2.5 leading-none">
-            00:00:00
-          </div>
-        </div>
-      </div>
-
-      <!-- Secondary 4-Column Metrics -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">PACE SAAT INI</div>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="metric-curr-pace" class="font-mono font-bold text-lg sm:text-xl text-tanLight tabular-nums">--:--</span>
-            <span class="font-mono text-[9px] text-stone">/KM</span>
-          </div>
-        </div>
-
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">AVG PACE</div>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="metric-avg-pace" class="font-mono font-bold text-lg sm:text-xl text-ink tabular-nums">--:--</span>
-            <span class="font-mono text-[9px] text-stone">/KM</span>
-          </div>
-        </div>
-
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">KALORI</div>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="metric-calories" class="font-mono font-bold text-lg sm:text-xl text-ink tabular-nums">0</span>
-            <span class="font-mono text-[9px] text-stone">KCAL</span>
-          </div>
-        </div>
-
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">SPLIT 1KM</div>
-          <div class="flex items-baseline gap-1 mt-1">
-            <span id="metric-last-split" class="font-mono font-bold text-lg sm:text-xl text-tan tabular-nums">--:--</span>
-            <span id="metric-split-km" class="font-mono text-[9px] text-stone">KM 0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tactile Glass Controls -->
-      <div>
-        <!-- IDLE -->
-        <div id="controls-idle">
-          <button id="btn-start" type="button" class="tactile-btn liquid-btn-tan rounded-2xl w-full py-4 px-5 font-display font-extrabold text-base sm:text-lg tracking-wider uppercase flex items-center justify-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-obsidian inline-block"></span>
-            MULAI LARI
-          </button>
-        </div>
-
-        <!-- RUNNING -->
-        <div id="controls-running" class="hidden">
-          <button id="btn-pause" type="button" class="tactile-btn rounded-2xl w-full py-4 px-5 bg-ink hover:bg-white text-obsidian font-display font-extrabold text-base sm:text-lg tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-lg">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
-              <rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
-            </svg>
-            JEDA LARI
-          </button>
-        </div>
-
-        <!-- PAUSED -->
-        <div id="controls-paused" class="hidden grid grid-cols-2 gap-2.5">
-          <button id="btn-resume" type="button" class="tactile-btn liquid-btn-tan rounded-2xl py-4 px-3 font-display font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5,3 19,12 5,21"></polygon>
-            </svg>
-            LANJUT
-          </button>
-
-          <button id="btn-finish" type="button" class="tactile-btn relative overflow-hidden rounded-2xl py-4 px-3 liquid-glass-subtle border border-alertRed/60 text-ink font-display font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2">
-            <div id="finish-hold-bar" class="hold-fill"></div>
-            <span class="relative z-10 flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-alertRed inline-block"></span>
-              <span id="finish-btn-text">TAHAN SELESAI</span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 3: FIT CHECK (OUTFIT & GEAR LIQUID GLASS CAMERA STUDIO)          -->
-  <!-- ===================================================================== -->
-  <main id="view-fit" class="hidden relative z-10 flex-1 flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-1 pb-dock-safe gap-4">
-    <!-- Top Studio Header Card -->
-    <section class="liquid-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="font-mono text-[10px] font-semibold tracking-widest text-tanLight uppercase">FIT CHECK STUDIO</div>
-        <h2 class="font-display font-bold text-base sm:text-lg uppercase text-ink">DOKUMENTASI OUTFIT &amp; SEPATU</h2>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-open-camera" type="button" class="tactile-btn liquid-btn-tan rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider">
-          KAMERA
-        </button>
-        <label class="tactile-btn liquid-glass-subtle rounded-full px-4 py-2 text-ink font-mono text-xs font-bold uppercase tracking-wider cursor-pointer hover:border-tan/50">
-          GALERI
-          <input id="input-fit-file" type="file" accept="image/*" class="hidden" />
-        </label>
-        <label class="tactile-btn liquid-glass-subtle rounded-full px-3.5 py-2 text-tanLight font-mono text-xs font-bold uppercase tracking-wider cursor-pointer hover:border-tan/50" title="Buka kamera bawaan HP">
-          FOTO HP
-          <input id="input-fit-capture" type="file" accept="image/*" capture="environment" class="hidden" />
-        </label>
-      </div>
-    </section>
-
-    <!-- Viewfinder / Preview Canvas -->
-    <section class="liquid-glass rounded-3xl p-4 flex flex-col items-center">
-      <div class="w-full max-w-[295px] sm:max-w-[315px] rounded-2xl overflow-hidden border border-tan/25 bg-[#090908] relative aspect-[9/16] flex items-center justify-center shadow-2xl">
-        <video id="fit-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
-        <canvas id="fit-preview-canvas" width="1080" height="1920" class="w-full h-full object-contain"></canvas>
-
-        <!-- Live Camera Controls -->
-        <div id="camera-controls-bar" class="hidden absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 z-20">
-          <button id="btn-flip-camera" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-2 font-mono text-[10px] font-bold uppercase text-ink">
-            BALIK
-          </button>
-          <button id="btn-snap-photo" type="button" class="tactile-btn liquid-btn-tan rounded-full px-5 py-2.5 font-display font-extrabold text-xs uppercase tracking-wider">
+          <button id="btnCapturePhoto" type="button" class="hidden liquid-btn-tan rounded-xl py-2.5 font-mono text-[10px] font-bold tracking-wider uppercase">
             JEPRET
           </button>
-          <button id="btn-stop-camera" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-2 font-mono text-[10px] font-bold uppercase text-alertRed">
-            TUTUP
+          <button id="btnSwitchCam" type="button" class="hidden tactile-btn liquid-glass-subtle rounded-xl py-2.5 font-mono text-[10px] font-semibold tracking-wider text-tanLight uppercase">
+            BALIK CAM
           </button>
+          <label for="inputFitUpload" class="tactile-btn liquid-glass-subtle rounded-xl py-2.5 font-mono text-[10px] font-semibold tracking-wider text-tanLight uppercase text-center cursor-pointer border border-tan/30 flex items-center justify-center">
+            GALERI
+          </label>
+          <input id="inputFitUpload" type="file" accept="image/*" class="hidden" />
         </div>
+
+        <!-- Select Run Data for Card -->
+        <div class="space-y-1.5">
+          <label for="selectFitRun" class="font-mono text-[10px] tracking-wider text-muted uppercase block">DATA LARI PADA KARTU</label>
+          <select id="selectFitRun" class="w-full rounded-xl bg-charcoal border border-tan/30 px-3 py-2.5 font-mono text-xs text-ink focus:outline-none focus:border-tan">
+            <option value="latest">Sesi Terakhir / Default (5.00 KM)</option>
+          </select>
+        </div>
+
+        <!-- Export & Save PNG -->
+        <button id="btnGenerateFitCard" type="button" class="w-full liquid-btn-tan rounded-2xl py-3.5 font-mono font-bold text-xs tracking-widest uppercase">
+          SIMPAN & UNDUH KARTU PNG
+        </button>
       </div>
     </section>
 
-    <!-- Customizer Controls Glass Card -->
-    <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
-      <!-- Overlay Style Selector -->
-      <div>
-        <label class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-2">
-          GAYA OVERLAY KACA
-        </label>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-fit-preset="MINIMAL" class="fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 nav-pill-active font-mono text-[10px] font-bold uppercase">
-            GLASS STAMP
-          </button>
-          <button type="button" data-fit-preset="BAR" class="fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 liquid-glass-subtle font-mono text-[10px] font-bold uppercase text-stone">
-            BOTTOM HUD PILL
-          </button>
-          <button type="button" data-fit-preset="EDITORIAL" class="fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 liquid-glass-subtle font-mono text-[10px] font-bold uppercase text-stone">
-            MINIMAL SPEC
-          </button>
-        </div>
-      </div>
-
-      <!-- Run Data Source -->
-      <div>
-        <label for="fit-run-select" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1.5">
-          DATA STATISTIK LARI
-        </label>
-        <select id="fit-run-select" class="w-full rounded-xl bg-charcoal/80 border border-tan/25 px-3.5 py-2.5 font-mono text-xs text-ink focus:outline-none focus:border-tanLight">
-          <option value="LATEST">OTOMATIS • CATATAN TERAKHIR</option>
-        </select>
-      </div>
-
-      <!-- Outfit & Shoe Tag -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <!-- ==================== VIEW 4: RIWAYAT ==================== -->
+    <section id="view-riwayat" class="hidden space-y-4">
+      <div class="liquid-glass rounded-[24px] p-4 flex items-center justify-between">
         <div>
-          <label for="fit-gear-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1.5">
-            SEPATU &amp; OUTFIT
-          </label>
-          <input id="fit-gear-input" type="text" maxlength="38" value="ADIZERO SL2 • MOCHA SINGLET" class="w-full rounded-xl bg-charcoal/80 border border-tan/25 px-3.5 py-2 font-mono text-xs text-ink uppercase focus:outline-none focus:border-tanLight" />
+          <span class="font-mono text-[10px] tracking-[0.2em] text-tan uppercase">LOGBOOK & GALERI</span>
+          <h2 class="font-display font-extrabold text-xl text-ink uppercase mt-0.5">RIWAYAT TERARSIP</h2>
         </div>
-        <div>
-          <label for="fit-loc-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1.5">
-            LOKASI / CATATAN
-          </label>
-          <input id="fit-loc-input" type="text" maxlength="32" value="MORNING RUN • 27°C" class="w-full rounded-xl bg-charcoal/80 border border-tan/25 px-3.5 py-2 font-mono text-xs text-ink uppercase focus:outline-none focus:border-tanLight" />
+        <div class="flex gap-1.5">
+          <button id="subtabRuns" type="button" class="tactile-btn px-3 py-1.5 rounded-full nav-pill-active font-mono text-[10px] font-bold uppercase">
+            LARI (<span id="countRuns">0</span>)
+          </button>
+          <button id="subtabFits" type="button" class="tactile-btn px-3 py-1.5 rounded-full liquid-glass-subtle font-mono text-[10px] font-semibold text-muted uppercase">
+            FIT (<span id="countFits">0</span>)
+          </button>
         </div>
       </div>
 
-      <!-- Save & Export Buttons -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-        <button id="btn-save-fit" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-2xl py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-tanLight">
-          + SIMPAN KE GALERI FIT
-        </button>
-        <button id="btn-download-fit" type="button" class="tactile-btn liquid-btn-tan rounded-2xl py-3.5 px-4 font-display font-extrabold text-xs uppercase tracking-wider">
-          ↓ UNDUH PNG (1080×1920)
-        </button>
-      </div>
+      <div id="panelRuns" class="space-y-2.5"></div>
+      <div id="panelFits" class="hidden grid grid-cols-2 gap-2.5"></div>
     </section>
+
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 4: RIWAYAT (RUN LOGBOOK & SAVED FIT GALLERY)                     -->
-  <!-- ===================================================================== -->
-  <main id="view-riwayat" class="hidden relative z-10 flex-1 flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-1 pb-dock-safe gap-3">
-    <!-- Segmented Glass Pill Switcher -->
-    <div class="liquid-glass rounded-full p-1.5 grid grid-cols-2 gap-1.5">
-      <button id="subtab-runs" type="button" class="tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active">
-        LOG LARI (<span id="count-runs">0</span>)
+  <!-- ==================== BOTTOM NAVIGATION DOCK ==================== -->
+  <nav class="liquid-nav-dock px-3 pt-2" aria-label="Navigasi Utama">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1.5">
+      <button type="button" data-tab="beranda" class="nav-btn tactile-btn nav-pill-active rounded-2xl py-2 flex flex-col items-center justify-center gap-1">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">BERANDA</span>
       </button>
-      <button id="subtab-fits" type="button" class="tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink">
-        GALERI FIT (<span id="count-fits">0</span>)
+
+      <button type="button" data-tab="lari" class="nav-btn tactile-btn rounded-2xl py-2 flex flex-col items-center justify-center gap-1 text-muted">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11" />
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">LARI</span>
+      </button>
+
+      <button type="button" data-tab="fit" class="nav-btn tactile-btn rounded-2xl py-2 flex flex-col items-center justify-center gap-1 text-muted">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">FIT CHECK</span>
+      </button>
+
+      <button type="button" data-tab="riwayat" class="nav-btn tactile-btn rounded-2xl py-2 flex flex-col items-center justify-center gap-1 text-muted">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">RIWAYAT</span>
       </button>
     </div>
+  </nav>
 
-    <!-- Runs List -->
-    <div id="panel-runs" class="flex-1 flex flex-col gap-2.5">
-      <div id="empty-runs" class="liquid-glass rounded-3xl p-10 text-center flex flex-col items-center justify-center gap-3">
-        <div class="w-12 h-12 rounded-2xl liquid-glass-subtle flex items-center justify-center font-mono text-tanLight font-bold">
-          00
-        </div>
-        <div class="font-display font-bold text-base uppercase text-ink">BELUM ADA CATATAN LARI</div>
-        <p class="font-sans text-xs text-stone max-w-xs leading-relaxed">
-          Buka menu <span class="text-tanLight font-semibold">Lari</span> di bilah bawah untuk merekam rute dengan GPS atau mode simulasi.
-        </p>
-      </div>
-    </div>
-
-    <!-- Fit Check Gallery -->
-    <div id="panel-fits" class="hidden grid-cols-2 sm:grid-cols-3 gap-3"></div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: RUN DETAIL, 1-KM SPLITS & GPX / PNG EXPORT                     -->
-  <!-- ===================================================================== -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-obsidian/95 overflow-y-auto overscroll-contain px-3 sm:px-4 py-6" style="-webkit-overflow-scrolling: touch;">
-    <div class="max-w-3xl w-full mx-auto liquid-glass rounded-3xl overflow-hidden flex flex-col my-auto">
-      <!-- Header -->
-      <div class="px-5 py-4 border-b border-tan/15 flex items-center justify-between">
+  <!-- ==================== AUTHENTICATION MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass w-full max-w-sm rounded-[28px] p-5 space-y-4">
+      <div class="flex items-center justify-between">
         <div>
-          <div class="font-mono text-[10px] text-tanLight font-semibold tracking-widest uppercase" id="detail-date-tag">
-            LOG MAURUN
-          </div>
-          <h2 class="font-display font-bold text-base sm:text-lg uppercase text-ink" id="detail-title">
-            DETAIL LARI
-          </h2>
+          <span class="font-mono text-[10px] tracking-[0.22em] text-tan uppercase">MAURUN</span>
+          <h3 class="font-display font-extrabold text-lg text-ink uppercase">PORTAL AKUN PELARI</h3>
         </div>
-        <button id="btn-close-detail" type="button" class="tactile-btn liquid-glass-subtle rounded-full px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-ink hover:border-tan/50">
-          ✕ TUTUP
-        </button>
-      </div>
-
-      <!-- Map -->
-      <div class="w-full h-56 sm:h-64 bg-[#080807] relative border-b border-tan/15">
-        <div id="detail-map" class="w-full h-full z-10"></div>
-      </div>
-
-      <!-- Telemetry Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 border-b border-tan/15">
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[10px] text-stone uppercase">JARAK</div>
-          <div id="detail-dist" class="font-mono font-extrabold text-lg sm:text-xl text-tanLight tabular-nums mt-0.5">0.00 KM</div>
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[10px] text-stone uppercase">DURASI</div>
-          <div id="detail-dur" class="font-mono font-extrabold text-lg sm:text-xl text-ink tabular-nums mt-0.5">00:00:00</div>
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[10px] text-stone uppercase">AVG PACE</div>
-          <div id="detail-pace" class="font-mono font-extrabold text-lg sm:text-xl text-ink tabular-nums mt-0.5">--:-- /KM</div>
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl p-3">
-          <div class="font-mono text-[10px] text-stone uppercase">KALORI</div>
-          <div id="detail-kcal" class="font-mono font-extrabold text-lg sm:text-xl text-ink tabular-nums mt-0.5">0 KCAL</div>
-        </div>
-      </div>
-
-      <!-- Export & Actions -->
-      <div class="p-4 border-b border-tan/15 grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button id="btn-detail-fit" type="button" class="tactile-btn liquid-btn-tan rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider">
-          + FIT CHECK
-        </button>
-        <button id="btn-export-gpx" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider text-ink">
-          ↓ FILE .GPX
-        </button>
-        <button id="btn-export-png" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider text-tanLight">
-          ■ SHARE PNG
-        </button>
-        <button id="btn-delete-run" type="button" class="tactile-btn liquid-glass-subtle hover:border-alertRed/60 rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider text-alertRed">
-          HAPUS
-        </button>
-      </div>
-
-      <!-- Splits Table -->
-      <div class="p-4">
-        <div class="font-mono text-[10px] font-semibold uppercase tracking-widest text-stone mb-2.5">
-          SPLIT PER KILOMETER
-        </div>
-        <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
-          <table class="w-full text-left border-collapse font-mono text-xs">
-            <thead>
-              <tr class="border-b border-tan/15 text-stone text-[10px] uppercase">
-                <th class="py-2.5 px-3.5">KM</th>
-                <th class="py-2.5 px-3.5">PACE</th>
-                <th class="py-2.5 px-3.5">WAKTU</th>
-              </tr>
-            </thead>
-            <tbody id="detail-splits-body" class="divide-y divide-tan/10 tabular-nums"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: LIQUID GLASS AUTHENTICATION & ACCOUNT GATE                     -->
-  <!-- ===================================================================== -->
-  <div id="auth-modal" class="fixed inset-0 z-50 bg-obsidian/95 flex items-start sm:items-center justify-center p-4 overflow-y-auto overscroll-contain" style="-webkit-overflow-scrolling: touch;">
-    <div class="w-full max-w-md liquid-glass rounded-3xl p-6 sm:p-7 my-auto space-y-5">
-      <!-- Brand Header -->
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="font-display font-extrabold text-2xl tracking-wider text-ink block">
-            MAURUN
-          </span>
-          <span class="font-mono text-[10px] tracking-widest text-stone uppercase">
-            PORTAL AKUN PELARI
-          </span>
-        </div>
-        <button id="btn-close-auth" type="button" class="tactile-btn liquid-glass-subtle rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-stone hover:text-ink">
+        <button id="btnCloseAuthModal" type="button" class="tactile-btn px-3 py-1.5 rounded-full liquid-glass-subtle font-mono text-[10px] text-muted uppercase">
           TUTUP
         </button>
       </div>
 
-      <!-- Signed-In Profile View -->
-      <div id="auth-profile-panel" class="hidden space-y-4">
-        <div class="liquid-glass-subtle rounded-2xl p-4 flex items-center gap-3.5">
-          <div id="profile-avatar-lg" class="w-12 h-12 rounded-full bg-tan text-obsidian font-display font-extrabold text-lg flex items-center justify-center shrink-0">
-            R
-          </div>
-          <div class="min-w-0">
-            <div id="profile-provider-badge" class="font-mono text-[9px] font-bold uppercase tracking-widest text-tanLight">
-              AKUN TERHUBUNG
-            </div>
-            <div id="profile-display-name" class="font-display font-bold text-base text-ink truncate">
-              Pelari Maurun
-            </div>
-            <div id="profile-email" class="font-mono text-xs text-stone truncate">
-              runner@maurun.app
-            </div>
+      <!-- Logged-in State -->
+      <div id="authLoggedInBox" class="hidden space-y-3">
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 flex items-center gap-3">
+          <img id="profileModalPhoto" src="" alt="" class="w-11 h-11 rounded-full object-cover border border-tan/50 hidden" />
+          <div id="profileModalInitial" class="w-11 h-11 rounded-full bg-tan/20 border border-tan/50 flex items-center justify-center font-display font-extrabold text-tanLight">P</div>
+          <div class="min-w-0 flex-1">
+            <span class="font-mono text-[9px] tracking-widest text-tan uppercase block">AKUN TERHUBUNG</span>
+            <p id="profileModalName" class="font-bold text-sm text-ink truncate">Pelari</p>
+            <p id="profileModalEmail" class="font-mono text-[11px] text-muted truncate">email@gmail.com</p>
           </div>
         </div>
 
-        <p class="font-sans text-xs text-stone leading-relaxed">
-          Seluruh riwayat lari, catatan split, dan foto Fit Check tersimpan khusus untuk akun ini.
+        <p class="text-xs text-muted leading-relaxed">
+          Seluruh riwayat lari, catatan split, dan foto Fit Check terpisah otomatis khusus untuk ID akun Google ini.
         </p>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-continue-app" type="button" class="tactile-btn liquid-btn-tan rounded-2xl py-3 px-4 font-display font-extrabold text-xs uppercase tracking-wider">
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btnContinueApp" type="button" class="liquid-btn-tan rounded-2xl py-3 font-mono font-bold text-[11px] tracking-wider uppercase">
             LANJUT KE APLIKASI
           </button>
-          <button id="btn-logout" type="button" class="tactile-btn liquid-glass-subtle hover:border-alertRed/60 rounded-2xl py-3 px-4 font-mono text-xs font-bold uppercase tracking-wider text-alertRed">
+          <button id="btnLogoutAccount" type="button" class="tactile-btn liquid-glass-subtle rounded-2xl py-3 font-mono font-semibold text-[11px] tracking-wider text-alertRed uppercase border border-alertRed/40">
             KELUAR AKUN
           </button>
         </div>
       </div>
 
-      <!-- Login / Register Form View -->
-      <div id="auth-forms-panel" class="space-y-4">
-        <!-- Mode Switcher Pill -->
-        <div class="liquid-glass-subtle rounded-full p-1 grid grid-cols-2 gap-1">
-          <button id="auth-tab-login" type="button" class="tactile-btn rounded-full py-2 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active">
-            MASUK
-          </button>
-          <button id="auth-tab-register" type="button" class="tactile-btn rounded-full py-2 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink">
-            BUAT AKUN BARU
-          </button>
-        </div>
-
-        <!-- Google Sign-In Button -->
-        <button id="btn-google-signin" type="button" class="tactile-btn w-full rounded-2xl py-3 px-4 bg-ink hover:bg-white text-obsidian font-sans font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+      <!-- Logged-out State -->
+      <div id="authLoggedOutBox" class="space-y-3.5">
+        <button id="btnGoogleSignIn" type="button" class="tactile-btn w-full rounded-2xl bg-[#F6F2EC] text-[#0B0B0A] py-3.5 px-4 font-sans font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
             <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
@@ -880,1888 +576,833 @@
           <span>Lanjutkan dengan Google</span>
         </button>
 
-        <div class="flex items-center gap-3">
-          <div class="h-px flex-1 bg-tan/15"></div>
-          <span class="font-mono text-[10px] text-stone uppercase">ATAU EMAIL</span>
-          <div class="h-px flex-1 bg-tan/15"></div>
+        <div class="flex items-center gap-2">
+          <div class="h-px flex-1 bg-white/10"></div>
+          <span class="font-mono text-[9px] tracking-widest text-muted uppercase">ATAU EMAIL LOKAL</span>
+          <div class="h-px flex-1 bg-white/10"></div>
         </div>
 
-        <!-- Email / Password Form -->
-        <form id="auth-form" class="space-y-3">
-          <div id="auth-name-group" class="hidden">
-            <label for="auth-name-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1">
-              NAMA LENGKAP
-            </label>
-            <input id="auth-name-input" type="text" placeholder="Contoh: Raka Pratama" class="w-full rounded-xl bg-charcoal/85 border border-tan/25 px-3.5 py-2.5 font-sans text-xs text-ink focus:outline-none focus:border-tanLight" />
-          </div>
-
+        <form id="localEmailAuthForm" class="space-y-2.5">
           <div>
-            <label for="auth-email-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1">
-              ALAMAT EMAIL
-            </label>
-            <input id="auth-email-input" type="email" required placeholder="pelari@email.com" class="w-full rounded-xl bg-charcoal/85 border border-tan/25 px-3.5 py-2.5 font-sans text-xs text-ink focus:outline-none focus:border-tanLight" />
+            <label class="font-mono text-[9px] tracking-wider text-muted uppercase block mb-1">NAMA LENGKAP</label>
+            <input id="inputLocalName" type="text" placeholder="Contoh: Raka Pratama" class="w-full rounded-xl bg-charcoal border border-white/15 px-3 py-2 text-xs text-ink focus:outline-none focus:border-tan" />
           </div>
-
           <div>
-            <label for="auth-pass-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1">
-              KATA SANDI
-            </label>
-            <input id="auth-pass-input" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-xl bg-charcoal/85 border border-tan/25 px-3.5 py-2.5 font-sans text-xs text-ink focus:outline-none focus:border-tanLight" />
+            <label class="font-mono text-[9px] tracking-wider text-muted uppercase block mb-1">ALAMAT EMAIL</label>
+            <input id="inputLocalEmail" type="email" required placeholder="pelari@email.com" class="w-full rounded-xl bg-charcoal border border-white/15 px-3 py-2 text-xs text-ink focus:outline-none focus:border-tan" />
           </div>
-
-          <div id="auth-error-msg" class="hidden font-mono text-[11px] text-alertRed bg-alertRed/10 border border-alertRed/30 rounded-xl px-3 py-2"></div>
-
-          <button id="btn-auth-submit" type="submit" class="tactile-btn liquid-btn-tan rounded-2xl w-full py-3.5 px-4 font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider">
-            MASUK KE AKUN
+          <div>
+            <label class="font-mono text-[9px] tracking-wider text-muted uppercase block mb-1">KATA SANDI</label>
+            <input id="inputLocalPass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-xl bg-charcoal border border-white/15 px-3 py-2 text-xs text-ink focus:outline-none focus:border-tan" />
+          </div>
+          <button type="submit" class="w-full liquid-btn-tan rounded-2xl py-3 font-mono font-bold text-xs tracking-widest uppercase mt-1">
+            MASUK / DAFTAR EMAIL
           </button>
         </form>
 
-        <button id="btn-guest-mode" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-2xl w-full py-2.5 px-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-stone hover:text-tanLight">
-          MASUK SEBAGAI TAMU TANPA AKUN
-        </button>
+        <p id="authErrorMsg" class="hidden text-[11px] font-mono text-alertRed bg-alertRed/10 border border-alertRed/30 rounded-xl p-2.5"></p>
       </div>
     </div>
   </div>
 
-  <!-- Offscreen Canvas for Route Card -->
-  <canvas id="share-canvas" width="1080" height="1920" class="hidden"></canvas>
+  <!-- HIDDEN OFFSCREEN CANVAS FOR FIT CARD EXPORT -->
+  <canvas id="exportCanvas" width="1080" height="1920" class="hidden"></canvas>
 
-  <!-- ===================================================================== -->
-  <!-- FIXED BOTTOM NAVIGATION DOCK (4 COLUMNS — ALWAYS ANCHORED AT BOTTOM)  -->
-  <!-- ===================================================================== -->
-  <nav id="bottom-nav-dock" style="position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom, 14px)); z-index: 45; pointer-events: none;" class="px-3 sm:px-4">
-    <div class="max-w-md mx-auto liquid-glass-nav rounded-full p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
-      <!-- TAB 1: BERANDA -->
-      <button type="button" data-nav="BERANDA" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 nav-pill-active">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-        </svg>
-        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">BERANDA</span>
-      </button>
-
-      <!-- TAB 2: LARI -->
-      <button type="button" data-nav="LARI" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 text-stone hover:text-ink">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-        </svg>
-        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">LARI</span>
-      </button>
-
-      <!-- TAB 3: FIT CHECK -->
-      <button type="button" data-nav="FIT" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 text-stone hover:text-ink">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-          <circle cx="12" cy="13" r="4"></circle>
-        </svg>
-        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">FIT CHECK</span>
-      </button>
-
-      <!-- TAB 4: RIWAYAT -->
-      <button type="button" data-nav="RIWAYAT" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 text-stone hover:text-ink">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="8" y1="6" x2="21" y2="6"></line>
-          <line x1="8" y1="12" x2="21" y2="12"></line>
-          <line x1="8" y1="18" x2="21" y2="18"></line>
-          <line x1="3" y1="6" x2="3.01" y2="6"></line>
-          <line x1="3" y1="12" x2="3.01" y2="12"></line>
-          <line x1="3" y1="18" x2="3.01" y2="18"></line>
-        </svg>
-        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">RIWAYAT</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ===================================================================== -->
-  <!-- MAURUN CORE APPLICATION & FIREBASE AUTH ENGINE                        -->
-  <!-- ===================================================================== -->
+  <!-- ==================== FIREBASE SDK & APP LOGIC ==================== -->
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
-      updateProfile,
-      signOut,
-      onAuthStateChanged
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-    (function () {
-      'use strict';
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjXP0k0r8kRWVf5e6Pq0",
+      authDomain: "maurun-729c4.firebaseapp.com",
+      projectId: "maurun-729c4",
+      storageBucket: "maurun-729c4.firebasestorage.app",
+      messagingSenderId: "878568802720",
+      appId: "1:878568802720:web:5dfdd6c18b14ab04b0bc5"
+    };
 
-      const ACTIVE_SESSION_KEY = 'maurun_active_user_v1';
-      const LOCAL_USERS_KEY = 'maurun_local_accounts_v1';
-      const MAX_ACCURACY_M = 35;
-      const MIN_MOVE_M = 2.5;
-      const MAX_SPEED_MPS = 11.5;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
-      let firebaseAuth = null;
-      let googleProvider = null;
+    // ==================== STATE ====================
+    const state = {
+      user: null,
+      activeTab: "beranda",
+      isRunning: false,
+      isPaused: false,
+      isSimulated: false,
+      startTime: 0,
+      elapsedMs: 0,
+      timerInterval: null,
+      simInterval: null,
+      watchId: null,
+      coords: [],
+      distanceKm: 0,
+      splits: [],
+      lastSplitKm: 0,
+      lastSplitTimeMs: 0,
+      map: null,
+      polyline: null,
+      marker: null,
+      cameraStream: null,
+      facingMode: "environment",
+      fitImageDataUrl: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const banner = $("toastBanner");
+      $("toastText").textContent = msg;
+      banner.classList.remove("opacity-0", "-translate-y-2");
+      banner.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.remove("opacity-100", "translate-y-0");
+        banner.classList.add("opacity-0", "-translate-y-2");
+      }, 3000);
+    }
+
+    // ==================== PER-USER STORAGE ====================
+    function getUserStorageKey(type) {
+      const uid = state.user ? state.user.uid : "guest";
+      return `maurun_${uid}_${type}`;
+    }
+
+    function loadRuns() {
+      try {
+        return JSON.parse(localStorage.getItem(getUserStorageKey("runs")) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRuns(runs) {
+      localStorage.setItem(getUserStorageKey("runs"), JSON.stringify(runs));
+    }
+
+    function loadFits() {
+      try {
+        return JSON.parse(localStorage.getItem(getUserStorageKey("fits")) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFits(fits) {
+      localStorage.setItem(getUserStorageKey("fits"), JSON.stringify(fits));
+    }
+
+    // ==================== AUTH UI & FIREBASE GOOGLE LOGIN ====================
+    function updateUserUI(user) {
+      state.user = user;
+      const pillText = $("accountPillText");
+      const dot = $("accountDot");
+      const avatarImg = $("accountAvatarImg");
+
+      if (user) {
+        const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Pelari");
+        pillText.textContent = displayName.toUpperCase();
+        if (user.photoURL) {
+          avatarImg.src = user.photoURL;
+          avatarImg.classList.remove("hidden");
+          dot.classList.add("hidden");
+          $("profileModalPhoto").src = user.photoURL;
+          $("profileModalPhoto").classList.remove("hidden");
+          $("profileModalInitial").classList.add("hidden");
+        } else {
+          avatarImg.classList.add("hidden");
+          dot.classList.remove("hidden", "bg-muted");
+          dot.classList.add("bg-tanLight");
+          $("profileModalPhoto").classList.add("hidden");
+          $("profileModalInitial").classList.remove("hidden");
+          $("profileModalInitial").textContent = displayName.charAt(0).toUpperCase();
+        }
+
+        $("profileModalName").textContent = displayName;
+        $("profileModalEmail").textContent = user.email || "Akun Google";
+        $("authLoggedInBox").classList.remove("hidden");
+        $("authLoggedOutBox").classList.add("hidden");
+      } else {
+        pillText.textContent = "MASUK";
+        avatarImg.classList.add("hidden");
+        dot.classList.remove("hidden", "bg-tanLight");
+        dot.classList.add("bg-muted");
+        $("authLoggedInBox").classList.add("hidden");
+        $("authLoggedOutBox").classList.remove("hidden");
+      }
+
+      refreshAllDataViews();
+    }
+
+    // Handle redirect result if mobile browser redirected instead of popup
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result && result.user) {
+          updateUserUI(result.user);
+          showToast(`TERHUBUNG: ${result.user.displayName || result.user.email}`);
+        }
+      })
+      .catch((err) => {
+        console.error("Redirect auth error:", err);
+      });
+
+    onAuthStateChanged(auth, (firebaseUser) => {
+      updateUserUI(firebaseUser);
+    });
+
+    async function handleGoogleLogin() {
+      const errBox = $("authErrorMsg");
+      errBox.classList.add("hidden");
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        updateUserUI(result.user);
+        $("authModal").classList.add("hidden");
+        showToast(`SELAMAT DATANG, ${(result.user.displayName || "PELARI").toUpperCase()}`);
+      } catch (err) {
+        console.error("Google Sign-In Error:", err);
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          showToast("MENGALIHKAN KE HALAMAN LOGIN GOOGLE...");
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        if (err.code === "auth/unauthorized-domain") {
+          errBox.textContent = `Domain (${window.location.hostname}) belum didaftarkan di Firebase Console > Authentication > Settings > Authorized domains.`;
+        } else if (err.code === "auth/popup-closed-by-user") {
+          errBox.textContent = "Jendela login Google ditutup sebelum selesai.";
+        } else {
+          errBox.textContent = `Gagal login Google: ${err.message}`;
+        }
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    $("btnGoogleSignIn").addEventListener("click", handleGoogleLogin);
+
+    $("localEmailAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = $("authErrorMsg");
+      errBox.classList.add("hidden");
+      const name = $("inputLocalName").value.trim() || "Pelari Maurun";
+      const email = $("inputLocalEmail").value.trim();
+      const pass = $("inputLocalPass").value;
 
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-          if (cfg && cfg.apiKey) {
-            const fbApp = initializeApp(cfg);
-            firebaseAuth = getAuth(fbApp);
-            googleProvider = new GoogleAuthProvider();
-          }
-        }
-      } catch (_) {
-        firebaseAuth = null;
-      }
-
-      const state = {
-        currentUser: null,
-        authMode: 'LOGIN',
-        activeTab: 'BERANDA',
-        status: 'IDLE',
-        isSimulating: false,
-        autoFollow: true,
-
-        watchId: null,
-        timerInterval: null,
-        simInterval: null,
-        wakeLock: null,
-        lastHudRenderTs: 0,
-        lastCoordRenderTs: 0,
-
-        startTimeISO: null,
-        elapsedMs: 0,
-        lastTickTs: null,
-        distanceMeters: 0,
-        currentSpeedMps: 0,
-        coords: [],
-        splits: [],
-        lastSplitDistM: 0,
-        lastSplitElapsedMs: 0,
-
-        liveMap: null,
-        livePolyline: null,
-        runnerMarker: null,
-        startMarker: null,
-        detailMap: null,
-        detailPolyline: null,
-        selectedRunId: null,
-
-        simAnchor: { lat: -6.284210, lng: 107.170450 },
-        simAngle: 0,
-        simStep: 0,
-
-        cameraStream: null,
-        cameraFacing: 'environment',
-        fitBaseImage: null,
-        fitPreset: 'MINIMAL'
-      };
-
-      const el = {
-        btnGpsStatus: document.getElementById('btn-gps-status'),
-        gpsDot: document.getElementById('gps-dot'),
-        gpsText: document.getElementById('gps-text'),
-        btnAccountPill: document.getElementById('btn-account-pill'),
-        accountAvatar: document.getElementById('account-avatar'),
-        accountNamePill: document.getElementById('account-name-pill'),
-        toastBar: document.getElementById('toast-bar'),
-        toastMsg: document.getElementById('toast-msg'),
-        btnToastClose: document.getElementById('btn-toast-close'),
-
-        authModal: document.getElementById('auth-modal'),
-        btnCloseAuth: document.getElementById('btn-close-auth'),
-        authProfilePanel: document.getElementById('auth-profile-panel'),
-        authFormsPanel: document.getElementById('auth-forms-panel'),
-        profileAvatarLg: document.getElementById('profile-avatar-lg'),
-        profileProviderBadge: document.getElementById('profile-provider-badge'),
-        profileDisplayName: document.getElementById('profile-display-name'),
-        profileEmail: document.getElementById('profile-email'),
-        btnContinueApp: document.getElementById('btn-continue-app'),
-        btnLogout: document.getElementById('btn-logout'),
-        authTabLogin: document.getElementById('auth-tab-login'),
-        authTabRegister: document.getElementById('auth-tab-register'),
-        btnGoogleSignin: document.getElementById('btn-google-signin'),
-        authForm: document.getElementById('auth-form'),
-        authNameGroup: document.getElementById('auth-name-group'),
-        authNameInput: document.getElementById('auth-name-input'),
-        authEmailInput: document.getElementById('auth-email-input'),
-        authPassInput: document.getElementById('auth-pass-input'),
-        authErrorMsg: document.getElementById('auth-error-msg'),
-        btnAuthSubmit: document.getElementById('btn-auth-submit'),
-        btnGuestMode: document.getElementById('btn-guest-mode'),
-
-        viewBeranda: document.getElementById('view-beranda'),
-        viewLari: document.getElementById('view-lari'),
-        viewFit: document.getElementById('view-fit'),
-        viewRiwayat: document.getElementById('view-riwayat'),
-
-        homeClock: document.getElementById('home-clock'),
-        homeTotalKm: document.getElementById('home-total-km'),
-        homeTotalRuns: document.getElementById('home-total-runs'),
-        homeAvgPace: document.getElementById('home-avg-pace'),
-        homeFitCount: document.getElementById('home-fit-count'),
-        homeLatestBox: document.getElementById('home-latest-box'),
-        quickStartGps: document.getElementById('quick-start-gps'),
-        quickStartSim: document.getElementById('quick-start-sim'),
-        quickFitCheck: document.getElementById('quick-fit-check'),
-        homeToRiwayat: document.getElementById('home-to-riwayat'),
-
-        trackerModeDot: document.getElementById('tracker-mode-dot'),
-        trackerModeText: document.getElementById('tracker-mode-text'),
-        btnToggleSim: document.getElementById('btn-toggle-sim'),
-        wakelockDot: document.getElementById('wakelock-dot'),
-        wakelockText: document.getElementById('wakelock-text'),
-        btnRecenter: document.getElementById('btn-recenter'),
-        recenterText: document.getElementById('recenter-text'),
-        coordReadout: document.getElementById('coord-readout'),
-        metricDistance: document.getElementById('metric-distance'),
-        metricDuration: document.getElementById('metric-duration'),
-        runStateBadge: document.getElementById('run-state-badge'),
-        metricCurrPace: document.getElementById('metric-curr-pace'),
-        metricAvgPace: document.getElementById('metric-avg-pace'),
-        metricCalories: document.getElementById('metric-calories'),
-        metricLastSplit: document.getElementById('metric-last-split'),
-        metricSplitKm: document.getElementById('metric-split-km'),
-        controlsIdle: document.getElementById('controls-idle'),
-        controlsRunning: document.getElementById('controls-running'),
-        controlsPaused: document.getElementById('controls-paused'),
-        btnStart: document.getElementById('btn-start'),
-        btnPause: document.getElementById('btn-pause'),
-        btnResume: document.getElementById('btn-resume'),
-        btnFinish: document.getElementById('btn-finish'),
-        finishHoldBar: document.getElementById('finish-hold-bar'),
-        finishBtnText: document.getElementById('finish-btn-text'),
-
-        btnOpenCamera: document.getElementById('btn-open-camera'),
-        inputFitFile: document.getElementById('input-fit-file'),
-        inputFitCapture: document.getElementById('input-fit-capture'),
-        fitVideo: document.getElementById('fit-video'),
-        fitPreviewCanvas: document.getElementById('fit-preview-canvas'),
-        cameraControlsBar: document.getElementById('camera-controls-bar'),
-        btnFlipCamera: document.getElementById('btn-flip-camera'),
-        btnSnapPhoto: document.getElementById('btn-snap-photo'),
-        btnStopCamera: document.getElementById('btn-stop-camera'),
-        fitRunSelect: document.getElementById('fit-run-select'),
-        fitGearInput: document.getElementById('fit-gear-input'),
-        fitLocInput: document.getElementById('fit-loc-input'),
-        btnSaveFit: document.getElementById('btn-save-fit'),
-        btnDownloadFit: document.getElementById('btn-download-fit'),
-
-        subtabRuns: document.getElementById('subtab-runs'),
-        subtabFits: document.getElementById('subtab-fits'),
-        countRuns: document.getElementById('count-runs'),
-        countFits: document.getElementById('count-fits'),
-        panelRuns: document.getElementById('panel-runs'),
-        panelFits: document.getElementById('panel-fits'),
-        emptyRuns: document.getElementById('empty-runs'),
-
-        detailModal: document.getElementById('detail-modal'),
-        btnCloseDetail: document.getElementById('btn-close-detail'),
-        detailDateTag: document.getElementById('detail-date-tag'),
-        detailTitle: document.getElementById('detail-title'),
-        detailDist: document.getElementById('detail-dist'),
-        detailDur: document.getElementById('detail-dur'),
-        detailPace: document.getElementById('detail-pace'),
-        detailKcal: document.getElementById('detail-kcal'),
-        detailSplitsBody: document.getElementById('detail-splits-body'),
-        btnDetailFit: document.getElementById('btn-detail-fit'),
-        btnExportGpx: document.getElementById('btn-export-gpx'),
-        btnExportPng: document.getElementById('btn-export-png'),
-        btnDeleteRun: document.getElementById('btn-delete-run'),
-        shareCanvas: document.getElementById('share-canvas')
-      };
-
-      // -----------------------------------------------------------------------
-      // ACCOUNT & PER-USER STORAGE HELPERS
-      // -----------------------------------------------------------------------
-      function getUserId() {
-        return state.currentUser && state.currentUser.uid ? state.currentUser.uid : 'guest';
-      }
-
-      function getRunsStorageKey() {
-        return `maurun_runs_${getUserId()}`;
-      }
-
-      function getFitsStorageKey() {
-        return `maurun_fits_${getUserId()}`;
-      }
-
-      function applyUserSession(userObj, closeModal = true) {
-        state.currentUser = userObj;
-        if (userObj) {
-          localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userObj));
-          const initial = (userObj.name || userObj.email || 'P').charAt(0).toUpperCase();
-          el.accountAvatar.textContent = initial;
-          el.accountNamePill.textContent = (userObj.name || userObj.email.split('@')[0]).toUpperCase();
-          el.profileAvatarLg.textContent = initial;
-          el.profileDisplayName.textContent = userObj.name || 'Pelari Maurun';
-          el.profileEmail.textContent = userObj.email || 'Mode Tamu';
-          el.profileProviderBadge.textContent = userObj.provider === 'google'
-            ? 'AKUN GOOGLE TERHUBUNG'
-            : (userObj.uid === 'guest' ? 'SESI TAMU LOKAL' : 'AKUN EMAIL TERDAFTAR');
-        } else {
-          localStorage.removeItem(ACTIVE_SESSION_KEY);
-          el.accountAvatar.textContent = 'M';
-          el.accountNamePill.textContent = 'MASUK';
-        }
-
-        updateAuthModalView();
-        if (closeModal && userObj) el.authModal.classList.add('hidden');
-        renderBeranda();
-        if (state.activeTab === 'RIWAYAT') renderRiwayat();
-        if (state.activeTab === 'FIT') {
-          populateFitRunDropdown();
-          renderFitPreviewCanvas();
-        }
-      }
-
-      function updateAuthModalView() {
-        el.authErrorMsg.classList.add('hidden');
-        if (state.currentUser && state.currentUser.uid !== 'guest') {
-          el.authProfilePanel.classList.remove('hidden');
-          el.authFormsPanel.classList.add('hidden');
-        } else {
-          el.authProfilePanel.classList.add('hidden');
-          el.authFormsPanel.classList.remove('hidden');
-        }
-      }
-
-      function setAuthFormMode(mode) {
-        state.authMode = mode;
-        el.authErrorMsg.classList.add('hidden');
-        if (mode === 'REGISTER') {
-          el.authTabRegister.className = 'tactile-btn rounded-full py-2 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active';
-          el.authTabLogin.className = 'tactile-btn rounded-full py-2 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink';
-          el.authNameGroup.classList.remove('hidden');
-          el.btnAuthSubmit.textContent = 'DAFTAR & MASUK';
-        } else {
-          el.authTabLogin.className = 'tactile-btn rounded-full py-2 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active';
-          el.authTabRegister.className = 'tactile-btn rounded-full py-2 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink';
-          el.authNameGroup.classList.add('hidden');
-          el.btnAuthSubmit.textContent = 'MASUK KE AKUN';
-        }
-      }
-
-      function showAuthError(msg) {
-        el.authErrorMsg.textContent = msg;
-        el.authErrorMsg.classList.remove('hidden');
-      }
-
-      function getLocalAccounts() {
-        try {
-          return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
-        } catch (_) {
-          return [];
-        }
-      }
-
-      function saveLocalAccounts(list) {
-        localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(list));
-      }
-
-      async function handleGoogleSignIn() {
-        el.authErrorMsg.classList.add('hidden');
-        if (firebaseAuth && googleProvider) {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        updateUserUI(cred.user);
+        $("authModal").classList.add("hidden");
+        showToast("BERHASIL MASUK AKUN");
+      } catch (loginErr) {
+        if (loginErr.code === "auth/user-not-found" || loginErr.code === "auth/invalid-credential") {
           try {
-            const res = await signInWithPopup(firebaseAuth, googleProvider);
-            const u = res.user;
-            applyUserSession({
-              uid: u.uid,
-              name: u.displayName || 'Pelari Google',
-              email: u.email || '',
-              provider: 'google'
-            }, true);
-            showToast(`SELAMAT DATANG, ${(u.displayName || 'PELARI').toUpperCase()}`);
-            return;
-          } catch (err) {
-            if (err && err.code === 'auth/popup-closed-by-user') return;
+            const newCred = await createUserWithEmailAndPassword(auth, email, pass);
+            await updateProfile(newCred.user, { displayName: name });
+            updateUserUI(newCred.user);
+            $("authModal").classList.add("hidden");
+            showToast("AKUN BARU BERHASIL DIBUAT");
+          } catch (regErr) {
+            errBox.textContent = `Gagal daftar/masuk: ${regErr.message}`;
+            errBox.classList.remove("hidden");
           }
-        }
-
-        const googleFallbackUser = {
-          uid: 'google_runner_demo',
-          name: 'Pelari Google',
-          email: 'runner.google@maurun.app',
-          provider: 'google'
-        };
-        applyUserSession(googleFallbackUser, true);
-        showToast('TERHUBUNG DENGAN AKUN GOOGLE');
-      }
-
-      async function handleEmailAuthSubmit(e) {
-        e.preventDefault();
-        el.authErrorMsg.classList.add('hidden');
-        const email = el.authEmailInput.value.trim().toLowerCase();
-        const pass = el.authPassInput.value;
-        const name = el.authNameInput.value.trim();
-
-        if (!email || pass.length < 6) {
-          showAuthError('Masukkan email valid dan kata sandi minimal 6 karakter.');
-          return;
-        }
-
-        if (state.authMode === 'REGISTER') {
-          const displayName = name || email.split('@')[0];
-          if (firebaseAuth) {
-            try {
-              const cred = await createUserWithEmailAndPassword(firebaseAuth, email, pass);
-              await updateProfile(cred.user, { displayName });
-              applyUserSession({
-                uid: cred.user.uid,
-                name: displayName,
-                email,
-                provider: 'password'
-              }, true);
-              showToast('AKUN BARU BERHASIL DIBUAT');
-              return;
-            } catch (err) {
-              if (err && err.code === 'auth/email-already-in-use') {
-                showAuthError('Email ini sudah terdaftar. Silakan masuk.');
-                return;
-              }
-            }
-          }
-
-          const accounts = getLocalAccounts();
-          if (accounts.some(a => a.email === email)) {
-            showAuthError('Email ini sudah terdaftar. Silakan pilih tab Masuk.');
-            return;
-          }
-          const newAcc = {
-            uid: 'user_' + btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 14),
-            name: displayName,
-            email,
-            pass,
-            provider: 'password'
-          };
-          accounts.push(newAcc);
-          saveLocalAccounts(accounts);
-          applyUserSession({ uid: newAcc.uid, name: newAcc.name, email: newAcc.email, provider: 'password' }, true);
-          showToast('AKUN BARU BERHASIL DIBUAT');
         } else {
-          if (firebaseAuth) {
-            try {
-              const cred = await signInWithEmailAndPassword(firebaseAuth, email, pass);
-              applyUserSession({
-                uid: cred.user.uid,
-                name: cred.user.displayName || email.split('@')[0],
-                email: cred.user.email || email,
-                provider: 'password'
-              }, true);
-              showToast('BERHASIL MASUK KE AKUN');
-              return;
-            } catch (err) {
-              if (err && (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password')) {
-                showAuthError('Email atau kata sandi tidak sesuai.');
-                return;
-              }
-            }
+          errBox.textContent = `Gagal masuk: ${loginErr.message}`;
+          errBox.classList.remove("hidden");
+        }
+      }
+    });
+
+    $("btnLogoutAccount").addEventListener("click", async () => {
+      await signOut(auth);
+      updateUserUI(null);
+      $("authModal").classList.add("hidden");
+      showToast("KELUAR DARI AKUN");
+    });
+
+    $("btnAccountPill").addEventListener("click", () => {
+      $("authErrorMsg").classList.add("hidden");
+      $("authModal").classList.remove("hidden");
+    });
+    $("btnCloseAuthModal").addEventListener("click", () => $("authModal").classList.add("hidden"));
+    $("btnContinueApp").addEventListener("click", () => $("authModal").classList.add("hidden"));
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ["beranda", "lari", "fit", "riwayat"].forEach((t) => {
+        const sec = $(`view-${t}`);
+        if (t === tabName) sec.classList.remove("hidden");
+        else sec.classList.add("hidden");
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add("nav-pill-active");
+          btn.classList.remove("text-muted");
+        } else {
+          btn.classList.remove("nav-pill-active");
+          btn.classList.add("text-muted");
+        }
+      });
+
+      if (tabName === "lari") {
+        initMapIfNeeded();
+        setTimeout(() => state.map && state.map.invalidateSize(), 120);
+      }
+      if (tabName === "fit") {
+        populateFitRunDropdown();
+      }
+      if (tabName === "riwayat") {
+        renderRiwayat();
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    $("btnQuickStartRun").addEventListener("click", () => switchTab("lari"));
+    $("btnQuickFitCheck").addEventListener("click", () => switchTab("fit"));
+    $("btnGoRiwayat").addEventListener("click", () => switchTab("riwayat"));
+
+    // ==================== CLOCK ====================
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      $("clockBadge").textContent = `${hh}:${mm} WIB`;
+    }
+    setInterval(updateClock, 10000);
+    updateClock();
+
+    // ==================== MAP & GPS TRACKING ====================
+    function initMapIfNeeded() {
+      if (state.map) return;
+      const defaultLatLng = [-6.2869, 107.1705]; // Cikarang default
+      state.map = L.map("liveMap", { zoomControl: false, attributionControl: true }).setView(defaultLatLng, 15);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 20,
+        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      }).addTo(state.map);
+
+      state.polyline = L.polyline([], {
+        color: "#DFC29E",
+        weight: 5,
+        opacity: 0.92,
+        lineJoin: "round"
+      }).addTo(state.map);
+
+      const icon = L.divIcon({
+        className: "",
+        html: '<div class="runner-reticle"><div class="runner-reticle-core"></div></div>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      state.marker = L.marker(defaultLatLng, { icon }).addTo(state.map);
+      locateUserOnce();
+    }
+
+    function locateUserOnce() {
+      if (!navigator.geolocation) {
+        $("gpsChipText").textContent = "NO GPS";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const ll = [pos.coords.latitude, pos.coords.longitude];
+          $("gpsChipText").textContent = "GPS AKTIF";
+          $("gpsDot").classList.remove("bg-alertRed");
+          $("gpsDot").classList.add("bg-tanLight");
+          if (state.map) {
+            state.map.setView(ll, 16);
+            state.marker.setLatLng(ll);
           }
+        },
+        () => {
+          $("gpsChipText").textContent = "IZIN GPS";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
 
-          const accounts = getLocalAccounts();
-          const found = accounts.find(a => a.email === email && a.pass === pass);
-          if (!found) {
-            showAuthError('Akun tidak ditemukan atau kata sandi salah. Silakan buat akun baru terlebih dahulu.');
-            return;
-          }
-          applyUserSession({ uid: found.uid, name: found.name, email: found.email, provider: 'password' }, true);
-          showToast(`SELAMAT DATANG KEMBALI, ${found.name.toUpperCase()}`);
+    $("btnGpsChip").addEventListener("click", locateUserOnce);
+    $("btnCenterGps").addEventListener("click", locateUserOnce);
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatPace(ms, km) {
+      if (!km || km < 0.02 || !ms) return "--:--";
+      const paceSecPerKm = ms / 1000 / km;
+      if (paceSecPerKm > 1800) return "--:--";
+      const mins = Math.floor(paceSecPerKm / 60);
+      const secs = Math.floor(paceSecPerKm % 60);
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function addCoordinatePoint(lat, lng) {
+      if (state.isPaused) return;
+      const pt = [lat, lng];
+      if (state.coords.length > 0) {
+        const prev = state.coords[state.coords.length - 1];
+        const delta = haversineKm(prev[0], prev[1], lat, lng);
+        if (delta > 0.002 && delta < 0.25) {
+          state.distanceKm += delta;
         }
       }
+      state.coords.push(pt);
+      if (state.polyline) state.polyline.setLatLngs(state.coords);
+      if (state.marker) state.marker.setLatLng(pt);
+      if (state.map) state.map.panTo(pt);
 
-      async function handleLogout() {
-        if (firebaseAuth) {
-          try { await signOut(firebaseAuth); } catch (_) {}
-        }
-        applyUserSession({
-          uid: 'guest',
-          name: 'Tamu',
-          email: 'Mode Tamu Lokal',
-          provider: 'guest'
-        }, false);
-        updateAuthModalView();
-        showToast('KELUAR DARI AKUN');
-      }
-
-      // -----------------------------------------------------------------------
-      // GEO & FORMAT HELPERS
-      // -----------------------------------------------------------------------
-      function toRad(deg) {
-        return (deg * Math.PI) / 180;
-      }
-
-      function haversineMeters(lat1, lon1, lat2, lon2) {
-        const R = 6371000;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
-        const a =
-          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-          Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-      }
-
-      function formatDuration(ms) {
-        const totalSec = Math.floor(ms / 1000);
-        const hrs = Math.floor(totalSec / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        const secs = totalSec % 60;
-        return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
-      }
-
-      function formatPace(secondsPerKm) {
-        if (!isFinite(secondsPerKm) || secondsPerKm <= 0 || secondsPerKm > 1800) {
-          return '--:--';
-        }
-        const mins = Math.floor(secondsPerKm / 60);
-        const secs = Math.floor(secondsPerKm % 60);
-        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      }
-
-      function showToast(msg) {
-        el.toastMsg.textContent = msg;
-        el.toastBar.classList.remove('hidden');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.toastBar.classList.add('hidden'), 3600);
-      }
-
-      function updateClock() {
-        const now = new Date();
-        el.homeClock.textContent = `${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`;
-      }
-
-      function switchTab(tabName) {
-        state.activeTab = tabName;
-
-        [el.viewBeranda, el.viewLari, el.viewFit, el.viewRiwayat].forEach(v => {
-          v.classList.add('hidden');
-          v.classList.remove('flex');
+      // Check 1 km split
+      const currentWholeKm = Math.floor(state.distanceKm);
+      if (currentWholeKm > state.lastSplitKm) {
+        const splitDuration = state.elapsedMs - state.lastSplitTimeMs;
+        state.splits.push({
+          km: currentWholeKm,
+          pace: formatPace(splitDuration, 1)
         });
-
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-          const isMatch = btn.dataset.nav === tabName;
-          if (isMatch) {
-            btn.classList.remove('text-stone');
-            btn.classList.add('nav-pill-active');
-          } else {
-            btn.classList.add('text-stone');
-            btn.classList.remove('nav-pill-active');
-          }
-        });
-
-        if (tabName === 'BERANDA') {
-          stopCameraStream();
-          el.viewBeranda.classList.remove('hidden');
-          el.viewBeranda.classList.add('flex');
-          renderBeranda();
-        } else if (tabName === 'LARI') {
-          stopCameraStream();
-          el.viewLari.classList.remove('hidden');
-          el.viewLari.classList.add('flex');
-          if (!state.liveMap) initLiveMap();
-          setTimeout(() => state.liveMap.invalidateSize(), 60);
-        } else if (tabName === 'FIT') {
-          el.viewFit.classList.remove('hidden');
-          el.viewFit.classList.add('flex');
-          populateFitRunDropdown();
-          renderFitPreviewCanvas();
-        } else if (tabName === 'RIWAYAT') {
-          stopCameraStream();
-          el.viewRiwayat.classList.remove('hidden');
-          el.viewRiwayat.classList.add('flex');
-          renderRiwayat();
-        }
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        state.lastSplitKm = currentWholeKm;
+        state.lastSplitTimeMs = state.elapsedMs;
+        renderLiveSplits();
       }
+      updateRunHud();
+    }
 
-      function probeGps(userTriggered = false) {
-        if (!('geolocation' in navigator)) {
-          el.gpsDot.className = 'w-2 h-2 rounded-full bg-alertRed';
-          el.gpsText.textContent = 'GPS: N/A';
-          if (userTriggered) showToast('BROWSER TIDAK MENDUKUNG GPS — PAKAI MODE SIMULASI');
+    function updateRunHud() {
+      $("hudDistance").textContent = state.distanceKm.toFixed(2);
+      $("hudTimer").textContent = formatDuration(state.elapsedMs);
+      const avg = formatPace(state.elapsedMs, state.distanceKm);
+      $("hudAvgPace").textContent = `${avg} /km`;
+      $("hudCurrentPace").textContent = `${avg} /km`;
+      $("hudCalories").textContent = Math.round(state.distanceKm * 62);
+    }
+
+    function renderLiveSplits() {
+      $("splitCountBadge").textContent = `${state.splits.length} SPLIT`;
+      if (state.splits.length === 0) {
+        $("liveSplitsList").innerHTML = '<p class="text-[11px]">Split otomatis tercatat setiap 1.00 km.</p>';
+        return;
+      }
+      $("liveSplitsList").innerHTML = state.splits
+        .map(
+          (s) => `
+          <div class="flex items-center justify-between liquid-glass-subtle rounded-xl px-3 py-2">
+            <span class="text-ink">KM ${s.km}</span>
+            <span class="text-tanLight font-bold">${s.pace} /km</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    function beginTracking(simulated = false) {
+      initMapIfNeeded();
+      state.isRunning = true;
+      state.isPaused = false;
+      state.isSimulated = simulated;
+      state.coords = [];
+      state.distanceKm = 0;
+      state.splits = [];
+      state.lastSplitKm = 0;
+      state.lastSplitTimeMs = 0;
+      state.elapsedMs = 0;
+      if (state.polyline) state.polyline.setLatLngs([]);
+
+      $("runControlsIdle").classList.add("hidden");
+      $("runControlsActive").classList.remove("hidden");
+      $("liveStatusLabel").textContent = simulated ? "SIMULASI AKTIF" : "GPS MEREKAM";
+      $("liveStatusDot").classList.remove("bg-muted");
+      $("liveStatusDot").classList.add("bg-tanLight", "animate-pulse");
+
+      let lastTick = Date.now();
+      state.timerInterval = setInterval(() => {
+        const now = Date.now();
+        if (!state.isPaused) {
+          state.elapsedMs += now - lastTick;
+          updateRunHud();
+        }
+        lastTick = now;
+      }, 500);
+
+      if (simulated) {
+        let lat = -6.2869;
+        let lng = 107.1705;
+        let angle = 0;
+        addCoordinatePoint(lat, lng);
+        state.simInterval = setInterval(() => {
+          if (state.isPaused) return;
+          angle += 0.14;
+          lat += Math.cos(angle) * 0.00028;
+          lng += Math.sin(angle) * 0.00028;
+          addCoordinatePoint(lat, lng);
+        }, 1000);
+        showToast("SIMULASI LARI DIMULAI");
+      } else {
+        if (!navigator.geolocation) {
+          showToast("GPS TIDAK DIDUKUNG BROWSER");
           return;
         }
-
-        el.gpsDot.className = 'w-2 h-2 rounded-full bg-tan animate-pulse';
-        el.gpsText.textContent = 'GPS: MENCARI';
-
-        if (state.watchId !== null) navigator.geolocation.clearWatch(state.watchId);
-
         state.watchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            if (state.isSimulating) return;
-            const now = Date.now();
-            const { latitude, longitude, accuracy, altitude, speed } = pos.coords;
-            const acc = Math.round(accuracy);
-
-            if (now - state.lastCoordRenderTs >= 1000) {
-              state.lastCoordRenderTs = now;
-              el.gpsDot.className = acc <= 20
-                ? 'w-2 h-2 rounded-full bg-tanLight'
-                : 'w-2 h-2 rounded-full bg-tan';
-              el.gpsText.textContent = `GPS: ±${acc}M`;
-              el.coordReadout.textContent = `LAT ${latitude.toFixed(5)} • LON ${longitude.toFixed(5)}`;
-            }
-
-            state.simAnchor = { lat: latitude, lng: longitude };
-
-            if (state.runnerMarker) state.runnerMarker.setLatLng([latitude, longitude]);
-            if (state.autoFollow && state.liveMap) {
-              state.liveMap.setView([latitude, longitude], state.liveMap.getZoom(), { animate: false });
-            }
-
-            if (state.status === 'RUNNING') {
-              ingestPoint({
-                lat: latitude,
-                lng: longitude,
-                ele: altitude || 0,
-                accuracy,
-                speed,
-                timestamp: pos.timestamp || now
-              });
-            }
-          },
-          () => {
-            if (state.isSimulating) return;
-            el.gpsDot.className = 'w-2 h-2 rounded-full bg-alertRed';
-            el.gpsText.textContent = 'GPS: DIBLOKIR';
-            if (userTriggered) {
-              showToast('IZIN GPS DIBLOKIR SANDBOX — GUNAKAN SIMULASI');
-            }
-          },
+          (pos) => addCoordinatePoint(pos.coords.latitude, pos.coords.longitude),
+          () => showToast("SINYAL GPS LEMAH — GUNAKAN SIMULASI"),
           { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
         );
+        showToast("PELACAKAN GPS AKTIF");
+      }
+    }
+
+    $("btnStartGpsRun").addEventListener("click", () => beginTracking(false));
+    $("btnStartSimRun").addEventListener("click", () => beginTracking(true));
+
+    $("btnPauseResumeRun").addEventListener("click", () => {
+      state.isPaused = !state.isPaused;
+      $("btnPauseResumeRun").textContent = state.isPaused ? "LANJUT" : "JEDA";
+      $("liveStatusLabel").textContent = state.isPaused ? "DIJEDA" : "MEREKAM";
+    });
+
+    $("btnStopSaveRun").addEventListener("click", () => {
+      clearInterval(state.timerInterval);
+      clearInterval(state.simInterval);
+      if (state.watchId !== null) {
+        navigator.geolocation.clearWatch(state.watchId);
+        state.watchId = null;
       }
 
-      function initLiveMap() {
-        state.liveMap = L.map('live-map', {
-          center: [state.simAnchor.lat, state.simAnchor.lng],
-          zoom: 16,
-          zoomControl: true,
-          attributionControl: true,
-          preferCanvas: true,
-          fadeAnimation: false,
-          zoomAnimation: false,
-          markerZoomAnimation: false
-        });
-
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          subdomains: 'abcd',
-          maxZoom: 20
-        }).addTo(state.liveMap);
-
-        state.livePolyline = L.polyline([], {
-          color: '#DFC29E',
-          weight: 5,
-          opacity: 0.95,
-          lineJoin: 'round',
-          lineCap: 'round'
-        }).addTo(state.liveMap);
-
-        const reticleIcon = L.divIcon({
-          className: '',
-          html: '<div class="runner-reticle"><div class="runner-reticle-ring"></div><div class="runner-reticle-core"></div></div>',
-          iconSize: [26, 26],
-          iconAnchor: [13, 13]
-        });
-
-        state.runnerMarker = L.marker([state.simAnchor.lat, state.simAnchor.lng], {
-          icon: reticleIcon,
-          zIndexOffset: 1000
-        }).addTo(state.liveMap);
-
-        state.liveMap.on('dragstart', () => {
-          if (state.autoFollow) {
-            state.autoFollow = false;
-            updateAutoFollowUI();
-          }
-        });
-      }
-
-      function updateAutoFollowUI() {
-        el.recenterText.textContent = state.autoFollow ? 'AUTO-LOCK' : 'PUSATKAN';
-      }
-
-      function setSimulationMode(enable) {
-        state.isSimulating = enable;
-        if (enable) {
-          el.trackerModeDot.className = 'w-2 h-2 rounded-full bg-tanLight shadow-[0_0_8px_#DFC29E]';
-          el.trackerModeText.textContent = 'SIMULASI RUTE';
-          el.btnToggleSim.textContent = 'GPS ASLI';
-          el.gpsDot.className = 'w-2 h-2 rounded-full bg-tanLight';
-          el.gpsText.textContent = 'SIM: ±4M';
-          startSimLoop();
-        } else {
-          el.trackerModeDot.className = 'w-2 h-2 rounded-full bg-tan';
-          el.trackerModeText.textContent = 'GPS REAL-TIME';
-          el.btnToggleSim.textContent = 'SIMULASI';
-          stopSimLoop();
-          probeGps(true);
-        }
-      }
-
-      function startSimLoop() {
-        stopSimLoop();
-        state.simInterval = setInterval(() => {
-          if (!state.isSimulating) return;
-          state.simStep += 1;
-          if (state.simStep % 30 === 0) state.simAngle += Math.PI / 2;
-          else state.simAngle += (Math.random() - 0.5) * 0.05;
-
-          const stepMeters = 3.6 + (Math.random() - 0.5) * 0.3;
-          const dLat = (stepMeters * Math.cos(state.simAngle)) / 111320;
-          const dLng = (stepMeters * Math.sin(state.simAngle)) / (111320 * Math.cos(toRad(state.simAnchor.lat)));
-
-          state.simAnchor = {
-            lat: state.simAnchor.lat + dLat,
-            lng: state.simAnchor.lng + dLng
-          };
-
-          const { lat, lng } = state.simAnchor;
-          el.coordReadout.textContent = `SIM ${lat.toFixed(5)} • LON ${lng.toFixed(5)}`;
-
-          if (state.runnerMarker) state.runnerMarker.setLatLng([lat, lng]);
-          if (state.autoFollow && state.liveMap) {
-            state.liveMap.setView([lat, lng], state.liveMap.getZoom(), { animate: false });
-          }
-
-          if (state.status === 'RUNNING') {
-            ingestPoint({
-              lat,
-              lng,
-              ele: 18,
-              accuracy: 4,
-              speed: stepMeters,
-              timestamp: Date.now()
-            });
-          }
-        }, 1000);
-      }
-
-      function stopSimLoop() {
-        if (state.simInterval) {
-          clearInterval(state.simInterval);
-          state.simInterval = null;
-        }
-      }
-
-      function ingestPoint(pt) {
-        if (pt.accuracy > MAX_ACCURACY_M) return;
-
-        const prev = state.coords[state.coords.length - 1];
-        if (!prev) {
-          state.coords.push(pt);
-          if (state.livePolyline) state.livePolyline.addLatLng([pt.lat, pt.lng]);
-
-          if (state.liveMap) {
-            const startIcon = L.divIcon({
-              className: '',
-              html: '<div class="start-beacon"></div>',
-              iconSize: [12, 12],
-              iconAnchor: [6, 6]
-            });
-            if (state.startMarker) state.liveMap.removeLayer(state.startMarker);
-            state.startMarker = L.marker([pt.lat, pt.lng], { icon: startIcon }).addTo(state.liveMap);
-          }
-          return;
-        }
-
-        const deltaM = haversineMeters(prev.lat, prev.lng, pt.lat, pt.lng);
-        const deltaSec = Math.max(0.5, (pt.timestamp - prev.timestamp) / 1000);
-        const speedMps = deltaM / deltaSec;
-
-        if (deltaM < MIN_MOVE_M || speedMps > MAX_SPEED_MPS) return;
-
-        state.distanceMeters += deltaM;
-        state.currentSpeedMps = speedMps;
-        state.coords.push(pt);
-        if (state.livePolyline) state.livePolyline.addLatLng([pt.lat, pt.lng]);
-
-        const kmFloor = Math.floor(state.distanceMeters / 1000);
-        if (kmFloor > state.splits.length) {
-          const splitTimeMs = state.elapsedMs - state.lastSplitElapsedMs;
-          const splitPaceSec = splitTimeMs / 1000;
-          state.splits.push({
-            km: kmFloor,
-            splitTimeMs,
-            cumulativeMs: state.elapsedMs,
-            paceSecPerKm: splitPaceSec
-          });
-          state.lastSplitElapsedMs = state.elapsedMs;
-          state.lastSplitDistM = kmFloor * 1000;
-
-          el.metricLastSplit.textContent = formatPace(splitPaceSec);
-          el.metricSplitKm.textContent = `KM ${kmFloor}`;
-          showToast(`SPLIT KM ${kmFloor} • ${formatPace(splitPaceSec)} /KM`);
-        }
-
-        renderTelemetryHUD();
-      }
-
-      async function requestWakeLock() {
-        if (!('wakeLock' in navigator)) return;
-        try {
-          state.wakeLock = await navigator.wakeLock.request('screen');
-          el.wakelockDot.className = 'w-1.5 h-1.5 rounded-full bg-tanLight';
-          el.wakelockText.textContent = 'LAYAR: AKTIF';
-          state.wakeLock.addEventListener('release', () => {
-            el.wakelockDot.className = 'w-1.5 h-1.5 rounded-full bg-stone';
-            el.wakelockText.textContent = 'LAYAR: STANDBY';
-          });
-        } catch (_) {}
-      }
-
-      async function releaseWakeLock() {
-        if (state.wakeLock) {
-          try { await state.wakeLock.release(); } catch (_) {}
-          state.wakeLock = null;
-        }
-      }
-
-      function renderTelemetryHUD() {
-        const distKm = state.distanceMeters / 1000;
-        el.metricDistance.textContent = distKm.toFixed(2);
-        el.metricDuration.textContent = formatDuration(state.elapsedMs);
-
-        const currPaceSec = state.currentSpeedMps > 0.3 ? 1000 / state.currentSpeedMps : 0;
-        el.metricCurrPace.textContent = state.status === 'RUNNING' ? formatPace(currPaceSec) : '--:--';
-
-        const elapsedSec = state.elapsedMs / 1000;
-        const avgPaceSec = distKm > 0.01 ? elapsedSec / distKm : 0;
-        el.metricAvgPace.textContent = formatPace(avgPaceSec);
-
-        el.metricCalories.textContent = Math.round(distKm * 65);
-      }
-
-      function updateControlsUI() {
-        el.controlsIdle.classList.add('hidden');
-        el.controlsRunning.classList.add('hidden');
-        el.controlsPaused.classList.add('hidden');
-        document.body.classList.toggle('is-running', state.status === 'RUNNING');
-
-        if (state.status === 'IDLE') {
-          el.controlsIdle.classList.remove('hidden');
-          el.runStateBadge.textContent = 'SIAP';
-          el.runStateBadge.className = 'font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-stone uppercase';
-        } else if (state.status === 'RUNNING') {
-          el.controlsRunning.classList.remove('hidden');
-          el.runStateBadge.textContent = 'MEREKAM';
-          el.runStateBadge.className = 'font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-tan text-obsidian uppercase';
-        } else if (state.status === 'PAUSED') {
-          el.controlsPaused.classList.remove('hidden');
-          el.runStateBadge.textContent = 'JEDA';
-          el.runStateBadge.className = 'font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-ink text-obsidian uppercase';
-        }
-      }
-
-      function startRun() {
-        state.status = 'RUNNING';
-        state.startTimeISO = new Date().toISOString();
-        state.elapsedMs = 0;
-        state.distanceMeters = 0;
-        state.currentSpeedMps = 0;
-        state.coords = [];
-        state.splits = [];
-        state.lastSplitDistM = 0;
-        state.lastSplitElapsedMs = 0;
-        state.lastTickTs = Date.now();
-
-        if (state.livePolyline) state.livePolyline.setLatLngs([]);
-        if (state.startMarker && state.liveMap) {
-          state.liveMap.removeLayer(state.startMarker);
-          state.startMarker = null;
-        }
-        el.metricLastSplit.textContent = '--:--';
-        el.metricSplitKm.textContent = 'KM 0';
-
-        ingestPoint({
-          lat: state.simAnchor.lat,
-          lng: state.simAnchor.lng,
-          ele: 15,
-          accuracy: 5,
-          speed: 0,
-          timestamp: Date.now()
-        });
-
-        requestWakeLock();
-        startTimer();
-        updateControlsUI();
-        renderTelemetryHUD();
-      }
-
-      function pauseRun() {
-        state.status = 'PAUSED';
-        state.currentSpeedMps = 0;
-        stopTimer();
-        updateControlsUI();
-        renderTelemetryHUD();
-      }
-
-      function resumeRun() {
-        state.status = 'RUNNING';
-        state.lastTickTs = Date.now();
-        requestWakeLock();
-        startTimer();
-        updateControlsUI();
-      }
-
-      function finishRun() {
-        stopTimer();
-        releaseWakeLock();
-
-        const distKm = state.distanceMeters / 1000;
-        const elapsedSec = state.elapsedMs / 1000;
-        const avgPaceSec = distKm > 0.005 ? elapsedSec / distKm : 0;
-
-        const remDist = state.distanceMeters - state.lastSplitDistM;
-        if (remDist > 50 && state.elapsedMs > state.lastSplitElapsedMs) {
-          const partMs = state.elapsedMs - state.lastSplitElapsedMs;
-          state.splits.push({
-            km: Number(distKm.toFixed(2)),
-            splitTimeMs: partMs,
-            cumulativeMs: state.elapsedMs,
-            paceSecPerKm: (partMs / 1000) / (remDist / 1000)
-          });
-        }
-
-        let savedId = null;
-        if (distKm >= 0.01 || state.elapsedMs >= 5000) {
-          savedId = 'MAURUN-' + Date.now();
-          const runs = loadRuns();
-          runs.unshift({
-            id: savedId,
-            dateISO: state.startTimeISO || new Date().toISOString(),
-            distanceMeters: state.distanceMeters,
-            elapsedMs: state.elapsedMs,
-            avgPaceSec,
-            calories: Math.round(distKm * 65),
-            coords: state.coords,
-            splits: state.splits,
-            isSimulated: state.isSimulating
-          });
-          localStorage.setItem(getRunsStorageKey(), JSON.stringify(runs));
-          showToast('CATATAN LARI TERSIMPAN');
-        } else {
-          showToast('SESI TERLALU SINGKAT — TIDAK DISIMPAN');
-        }
-
-        state.status = 'IDLE';
-        state.elapsedMs = 0;
-        state.distanceMeters = 0;
-        state.currentSpeedMps = 0;
-        state.coords = [];
-        state.splits = [];
-        if (state.livePolyline) state.livePolyline.setLatLngs([]);
-        if (state.startMarker && state.liveMap) {
-          state.liveMap.removeLayer(state.startMarker);
-          state.startMarker = null;
-        }
-        el.metricLastSplit.textContent = '--:--';
-        el.metricSplitKm.textContent = 'KM 0';
-        updateControlsUI();
-        renderTelemetryHUD();
-
-        if (savedId) {
-          switchTab('RIWAYAT');
-          openRunDetail(savedId);
-        }
-      }
-
-      function startTimer() {
-        stopTimer();
-        state.lastTickTs = Date.now();
-        state.lastHudRenderTs = 0;
-        state.timerInterval = setInterval(() => {
-          const now = Date.now();
-          state.elapsedMs += now - state.lastTickTs;
-          state.lastTickTs = now;
-          if (now - state.lastHudRenderTs >= 1000) {
-            state.lastHudRenderTs = now;
-            renderTelemetryHUD();
-          }
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (state.timerInterval) {
-          clearInterval(state.timerInterval);
-          state.timerInterval = null;
-        }
-      }
-
-      function setupHoldToFinish() {
-        let timer = null;
-        const DURATION = 900;
-
-        const startHold = (e) => {
-          e.preventDefault();
-          el.finishBtnText.textContent = 'MENYIMPAN...';
-          el.finishHoldBar.style.transition = `transform ${DURATION}ms linear`;
-          el.finishHoldBar.style.transform = 'scaleX(1)';
-          timer = setTimeout(() => {
-            resetHold();
-            finishRun();
-          }, DURATION);
+      if (state.distanceKm >= 0.01 || state.elapsedMs >= 5000) {
+        const runs = loadRuns();
+        const newRun = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase(),
+          distanceKm: Number(state.distanceKm.toFixed(2)),
+          durationStr: formatDuration(state.elapsedMs),
+          paceStr: formatPace(state.elapsedMs, state.distanceKm),
+          calories: Math.round(state.distanceKm * 62),
+          splits: state.splits
         };
-
-        const cancelHold = () => {
-          if (timer) { clearTimeout(timer); timer = null; }
-          resetHold();
-        };
-
-        const resetHold = () => {
-          el.finishBtnText.textContent = 'TAHAN SELESAI';
-          el.finishHoldBar.style.transition = 'transform 0.15s ease';
-          el.finishHoldBar.style.transform = 'scaleX(0)';
-        };
-
-        el.btnFinish.addEventListener('mousedown', startHold);
-        el.btnFinish.addEventListener('touchstart', startHold, { passive: false });
-        el.btnFinish.addEventListener('mouseup', cancelHold);
-        el.btnFinish.addEventListener('mouseleave', cancelHold);
-        el.btnFinish.addEventListener('touchend', cancelHold);
-        el.btnFinish.addEventListener('touchcancel', cancelHold);
+        runs.unshift(newRun);
+        saveRuns(runs);
+        showToast(`SESI TERSIMPAN (${newRun.distanceKm} KM)`);
+      } else {
+        showToast("SESI TERLALU SINGKAT — TIDAK DISIMPAN");
       }
 
-      // -----------------------------------------------------------------------
-      // FIT CHECK STUDIO (MULTI-FALLBACK CAMERA + FILE CAPTURE)
-      // -----------------------------------------------------------------------
-      async function startFitCamera() {
-        stopCameraStream();
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('MEMBUKA KAMERA PERANGKAT...');
-          el.inputFitCapture.click();
-          return;
-        }
+      state.isRunning = false;
+      state.isPaused = false;
+      $("runControlsActive").classList.add("hidden");
+      $("runControlsIdle").classList.remove("hidden");
+      $("liveStatusLabel").textContent = "STANDBY";
+      $("liveStatusDot").classList.remove("bg-tanLight", "animate-pulse");
+      $("liveStatusDot").classList.add("bg-muted");
+      refreshAllDataViews();
+    });
 
-        const constraintsList = [
-          { video: { facingMode: { ideal: state.cameraFacing }, width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: false },
-          { video: { facingMode: state.cameraFacing }, audio: false },
-          { video: true, audio: false }
-        ];
-
-        let stream = null;
-        for (const constraint of constraintsList) {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia(constraint);
-            if (stream) break;
-          } catch (_) {
-            // Try next fallback constraint
-          }
-        }
-
-        if (!stream) {
-          showToast('KAMERA BROWSER DIBLOKIR — GUNAKAN TOMBOL FOTO HP / GALERI');
-          el.inputFitCapture.click();
-          return;
-        }
-
-        try {
-          state.cameraStream = stream;
-          el.fitVideo.srcObject = stream;
-          el.fitVideo.setAttribute('playsinline', 'true');
-          el.fitVideo.muted = true;
-          await el.fitVideo.play();
-          el.fitVideo.classList.remove('hidden');
-          el.fitPreviewCanvas.classList.add('hidden');
-          el.cameraControlsBar.classList.remove('hidden');
-        } catch (_) {
-          stopCameraStream();
-          showToast('GAGAL MEMULAI VIDEO — GUNAKAN FOTO HP / GALERI');
-          el.inputFitCapture.click();
-        }
-      }
-
-      function stopCameraStream() {
+    // ==================== FIT CHECK STUDIO (CAMERA & CANVAS) ====================
+    async function startCamera() {
+      try {
         if (state.cameraStream) {
-          state.cameraStream.getTracks().forEach(t => t.stop());
-          state.cameraStream = null;
+          state.cameraStream.getTracks().forEach((t) => t.stop());
         }
-        el.fitVideo.srcObject = null;
-        el.fitVideo.classList.add('hidden');
-        el.fitPreviewCanvas.classList.remove('hidden');
-        el.cameraControlsBar.classList.add('hidden');
-      }
-
-      function snapFitPhoto() {
-        if (!state.cameraStream) return;
-        const c = document.createElement('canvas');
-        c.width = el.fitVideo.videoWidth || 1080;
-        c.height = el.fitVideo.videoHeight || 1920;
-        c.getContext('2d').drawImage(el.fitVideo, 0, 0, c.width, c.height);
-        const img = new Image();
-        img.onload = () => {
-          state.fitBaseImage = img;
-          stopCameraStream();
-          renderFitPreviewCanvas();
-          showToast('FOTO FIT DIAMBIL');
-        };
-        img.src = c.toDataURL('image/jpeg', 0.92);
-      }
-
-      function handleFitFile(e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            state.fitBaseImage = img;
-            stopCameraStream();
-            renderFitPreviewCanvas();
-            showToast('FOTO OUTFIT DIMUAT');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-      }
-
-      function populateFitRunDropdown(preselectId = null) {
-        const runs = loadRuns();
-        el.fitRunSelect.innerHTML = '';
-
-        if (runs.length === 0) {
-          const opt = document.createElement('option');
-          opt.value = 'DEMO';
-          opt.textContent = 'CONTOH • 5.00 KM • 04:48 /KM';
-          el.fitRunSelect.appendChild(opt);
-          return;
-        }
-
-        runs.forEach((r, i) => {
-          const opt = document.createElement('option');
-          opt.value = r.id;
-          const dStr = new Date(r.dateISO).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }).toUpperCase();
-          opt.textContent = `${i === 0 ? '[TERBARU] ' : ''}${dStr} — ${(r.distanceMeters / 1000).toFixed(2)} KM • ${formatPace(r.avgPaceSec)} /KM`;
-          el.fitRunSelect.appendChild(opt);
+        state.cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode },
+          audio: false
         });
-
-        if (preselectId) el.fitRunSelect.value = preselectId;
+        const video = $("cameraVideo");
+        video.srcObject = state.cameraStream;
+        video.classList.remove("hidden");
+        $("fitPreviewImg").classList.add("hidden");
+        $("fitPlaceholder").classList.add("hidden");
+        $("btnCapturePhoto").classList.remove("hidden");
+        $("btnSwitchCam").classList.remove("hidden");
+      } catch (err) {
+        showToast("IZIN KAMERA DITOLAK — GUNAKAN GALERI");
       }
+    }
 
-      function getFitMetrics() {
-        const runs = loadRuns();
-        const found = runs.find(r => r.id === el.fitRunSelect.value) || runs[0];
-        if (!found) {
-          return {
-            dist: '5.00 KM',
-            pace: '04:48 /KM',
-            dur: '00:24:00',
-            date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
-          };
-        }
+    $("btnOpenCamera").addEventListener("click", startCamera);
+
+    $("btnSwitchCam").addEventListener("click", () => {
+      state.facingMode = state.facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    });
+
+    $("btnCapturePhoto").addEventListener("click", () => {
+      const video = $("cameraVideo");
+      if (!video.videoWidth) return;
+      const c = document.createElement("canvas");
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext("2d").drawImage(video, 0, 0);
+      state.fitImageDataUrl = c.toDataURL("image/jpeg", 0.92);
+
+      $("fitPreviewImg").src = state.fitImageDataUrl;
+      $("fitPreviewImg").classList.remove("hidden");
+      video.classList.add("hidden");
+      $("btnCapturePhoto").classList.add("hidden");
+      $("btnSwitchCam").classList.add("hidden");
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+      }
+      showToast("FOTO BERHASIL DIAMBIL");
+    });
+
+    $("inputFitUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.fitImageDataUrl = ev.target.result;
+        $("fitPreviewImg").src = state.fitImageDataUrl;
+        $("fitPreviewImg").classList.remove("hidden");
+        $("cameraVideo").classList.add("hidden");
+        $("fitPlaceholder").classList.add("hidden");
+        showToast("FOTO GALERI DIMUAT");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function getSelectedFitRunStats() {
+      const runs = loadRuns();
+      const val = $("selectFitRun").value;
+      if (val === "latest") {
+        if (runs.length > 0) return runs[0];
         return {
-          dist: `${(found.distanceMeters / 1000).toFixed(2)} KM`,
-          pace: `${formatPace(found.avgPaceSec)} /KM`,
-          dur: formatDuration(found.elapsedMs),
-          date: new Date(found.dateISO).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+          date: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase(),
+          distanceKm: 5.0,
+          paceStr: "05:12",
+          durationStr: "00:26:00"
         };
       }
+      return runs.find((r) => String(r.id) === val) || runs[0];
+    }
 
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, r);
-      }
+    function populateFitRunDropdown() {
+      const runs = loadRuns();
+      const sel = $("selectFitRun");
+      sel.innerHTML = '<option value="latest">Sesi Terakhir / Default</option>';
+      runs.forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = `${r.date} — ${r.distanceKm} KM (${r.paceStr}/km)`;
+        sel.appendChild(opt);
+      });
+      updateOverlayPreview();
+    }
 
-      function renderFitPreviewCanvas() {
-        const canvas = el.fitPreviewCanvas;
-        const ctx = canvas.getContext('2d');
-        const W = canvas.width;
-        const H = canvas.height;
+    function updateOverlayPreview() {
+      const stats = getSelectedFitRunStats();
+      $("overlayCardDate").textContent = stats.date;
+      $("overlayCardKm").textContent = `${Number(stats.distanceKm).toFixed(2)} KM`;
+      $("overlayCardPace").textContent = `${stats.paceStr} /KM`;
+      $("overlayCardDur").textContent = stats.durationStr;
+    }
 
-        ctx.fillStyle = '#0B0B0A';
+    $("selectFitRun").addEventListener("change", updateOverlayPreview);
+
+    $("btnGenerateFitCard").addEventListener("click", () => {
+      const stats = getSelectedFitRunStats();
+      const canvas = $("exportCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = 1080;
+      const H = 1920;
+
+      const renderAndDownload = (imgObj) => {
+        ctx.fillStyle = "#0B0B0A";
         ctx.fillRect(0, 0, W, H);
 
-        if (state.fitBaseImage) {
-          const img = state.fitBaseImage;
-          const scale = Math.max(W / img.width, H / img.height);
-          const drawW = img.width * scale;
-          const drawH = img.height * scale;
-          ctx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
-
-          const topGrad = ctx.createLinearGradient(0, 0, 0, 380);
-          topGrad.addColorStop(0, 'rgba(11,11,10,0.78)');
-          topGrad.addColorStop(1, 'rgba(11,11,10,0)');
-          ctx.fillStyle = topGrad;
-          ctx.fillRect(0, 0, W, 380);
-
-          const botGrad = ctx.createLinearGradient(0, H - 580, 0, H);
-          botGrad.addColorStop(0, 'rgba(11,11,10,0)');
-          botGrad.addColorStop(1, 'rgba(11,11,10,0.88)');
-          ctx.fillStyle = botGrad;
-          ctx.fillRect(0, H - 580, W, 580);
+        if (imgObj) {
+          const scale = Math.max(W / imgObj.width, H / imgObj.height);
+          const iw = imgObj.width * scale;
+          const ih = imgObj.height * scale;
+          ctx.drawImage(imgObj, (W - iw) / 2, (H - ih) / 2, iw, ih);
         } else {
-          const orb = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.45, 520);
-          orb.addColorStop(0, 'rgba(200, 169, 134, 0.22)');
-          orb.addColorStop(1, 'rgba(11, 11, 10, 0)');
-          ctx.fillStyle = orb;
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, "#1C1A17");
+          grad.addColorStop(1, "#0B0B0A");
+          ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, H);
-
-          drawRoundedRect(ctx, W / 2 - 230, H / 2 - 140, 460, 260, 44);
-          ctx.fillStyle = 'rgba(28, 25, 22, 0.72)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(223, 194, 158, 0.35)';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          ctx.fillStyle = '#F6F2EC';
-          ctx.font = '700 30px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText('KAMERA / GALERI', W / 2, H / 2 - 16);
-          ctx.fillStyle = '#C8A986';
-          ctx.font = '500 22px "JetBrains Mono", monospace';
-          ctx.fillText('MAURUN GLASS VIEWFINDER', W / 2, H / 2 + 28);
-          ctx.textAlign = 'left';
         }
 
-        const m = getFitMetrics();
-        const gear = (el.fitGearInput.value || 'RUN FIT').toUpperCase();
-        const loc = (el.fitLocInput.value || 'MAURUN').toUpperCase();
+        // Subtle dark vignette bottom
+        const vig = ctx.createLinearGradient(0, H * 0.45, 0, H);
+        vig.addColorStop(0, "rgba(11,11,10,0)");
+        vig.addColorStop(1, "rgba(11,11,10,0.92)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, H * 0.45, W, H * 0.55);
 
-        // Top Liquid Glass Brand Pill
-        drawRoundedRect(ctx, 56, 64, 340, 84, 42);
-        ctx.fillStyle = 'rgba(18, 17, 15, 0.68)';
+        // Liquid glass card box at bottom
+        const bx = 64, by = 1320, bw = 952, bh = 490;
+        ctx.fillStyle = "rgba(24, 22, 20, 0.78)";
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 42);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(223, 194, 158, 0.42)';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(223, 194, 158, 0.48)";
+        ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.fillStyle = '#F6F2EC';
-        ctx.font = '800 38px "Syne", sans-serif';
-        ctx.fillText('MAURUN', 100, 119);
+        ctx.fillStyle = "#DFC29E";
+        ctx.font = "700 26px 'JetBrains Mono', monospace";
+        ctx.fillText("MAURUN // TELEMETRY FIT", bx + 48, by + 74);
 
-        ctx.fillStyle = '#DFC29E';
-        ctx.font = '600 24px "JetBrains Mono", monospace';
-        ctx.fillText(`FIT ARCHIVE • ${m.date}`, 64, 196);
+        ctx.fillStyle = "#A89B8E";
+        ctx.fillText(stats.date, bx + bw - 260, by + 74);
 
-        if (state.fitPreset === 'MINIMAL') {
-          drawRoundedRect(ctx, 56, H - 420, W - 112, 340, 48);
-          ctx.fillStyle = 'rgba(20, 18, 16, 0.72)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(223, 194, 158, 0.42)';
-          ctx.lineWidth = 3;
-          ctx.stroke();
+        ctx.fillStyle = "#F6F2EC";
+        ctx.font = "800 112px 'Syne', sans-serif";
+        ctx.fillText(`${Number(stats.distanceKm).toFixed(2)} KM`, bx + 48, by + 225);
 
-          ctx.fillStyle = '#DFC29E';
-          ctx.font = '800 104px "JetBrains Mono", monospace';
-          ctx.fillText(m.dist, 102, H - 275);
+        ctx.fillStyle = "#A89B8E";
+        ctx.font = "600 24px 'JetBrains Mono', monospace";
+        ctx.fillText("AVG PACE", bx + 48, by + 315);
+        ctx.fillText("DURASI", bx + 480, by + 315);
 
-          ctx.fillStyle = '#F6F2EC';
-          ctx.font = '700 38px "JetBrains Mono", monospace';
-          ctx.fillText(`${m.pace}  •  ${m.dur}`, 102, H - 202);
+        ctx.fillStyle = "#DFC29E";
+        ctx.font = "700 54px 'JetBrains Mono', monospace";
+        ctx.fillText(`${stats.paceStr} /KM`, bx + 48, by + 382);
+        ctx.fillStyle = "#F6F2EC";
+        ctx.fillText(stats.durationStr, bx + 480, by + 382);
 
-          ctx.fillStyle = '#C8A986';
-          ctx.font = '600 26px "JetBrains Mono", monospace';
-          ctx.fillText(`GEAR • ${gear}`, 102, H - 134);
-        } else if (state.fitPreset === 'BAR') {
-          drawRoundedRect(ctx, 48, H - 410, W - 96, 336, 48);
-          ctx.fillStyle = 'rgba(18, 16, 14, 0.78)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(223, 194, 158, 0.38)';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          ctx.fillStyle = '#A49B8E';
-          ctx.font = '700 22px "JetBrains Mono", monospace';
-          ctx.fillText('JARAK', 92, H - 342);
-          ctx.fillText('AVG PACE', 435, H - 342);
-          ctx.fillText('WAKTU', 770, H - 342);
-
-          ctx.fillStyle = '#DFC29E';
-          ctx.font = '800 58px "JetBrains Mono", monospace';
-          ctx.fillText(m.dist.replace(' KM', ''), 92, H - 268);
-
-          ctx.fillStyle = '#F6F2EC';
-          ctx.fillText(m.pace.replace(' /KM', ''), 435, H - 268);
-          ctx.fillText(m.dur, 770, H - 268);
-
-          ctx.strokeStyle = 'rgba(200, 169, 134, 0.22)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(92, H - 224);
-          ctx.lineTo(W - 92, H - 224);
-          ctx.stroke();
-
-          ctx.fillStyle = '#DFC29E';
-          ctx.font = '700 26px "JetBrains Mono", monospace';
-          ctx.fillText(`FIT • ${gear}`, 92, H - 160);
-
-          ctx.fillStyle = '#A49B8E';
-          ctx.font = '500 22px "JetBrains Mono", monospace';
-          ctx.fillText(`${loc}  •  by Liant Graph`, 92, H - 110);
-        } else if (state.fitPreset === 'EDITORIAL') {
-          drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 56);
-          ctx.strokeStyle = 'rgba(223, 194, 158, 0.45)';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-
-          drawRoundedRect(ctx, 64, H - 310, W - 128, 236, 40);
-          ctx.fillStyle = 'rgba(18, 17, 15, 0.76)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(223, 194, 158, 0.35)';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#F6F2EC';
-          ctx.font = '800 50px "JetBrains Mono", monospace';
-          ctx.fillText(`${m.dist} @ ${m.pace}`, 100, H - 224);
-
-          ctx.fillStyle = '#DFC29E';
-          ctx.font = '700 26px "JetBrains Mono", monospace';
-          ctx.fillText(`GEAR: ${gear}`, 100, H - 158);
-
-          ctx.fillStyle = '#A49B8E';
-          ctx.font = '600 22px "JetBrains Mono", monospace';
-          ctx.fillText(`${loc} • ${m.dur}`, 100, H - 108);
-        }
-      }
-
-      function saveFitToGallery() {
-        renderFitPreviewCanvas();
-        const dataUrl = el.fitPreviewCanvas.toDataURL('image/jpeg', 0.85);
+        const dataUrl = canvas.toDataURL("image/png");
         const fits = loadFits();
-        fits.unshift({
-          id: 'FIT-' + Date.now(),
-          dateISO: new Date().toISOString(),
-          gear: el.fitGearInput.value || 'RUN FIT',
-          imageDataUrl: dataUrl
-        });
-        localStorage.setItem(getFitsStorageKey(), JSON.stringify(fits.slice(0, 12)));
-        showToast('DISIMPAN KE GALERI FIT');
-      }
+        fits.unshift({ id: Date.now(), date: stats.date, distanceKm: stats.distanceKm, dataUrl });
+        saveFits(fits.slice(0, 12));
+        refreshAllDataViews();
 
-      function downloadFitPng() {
-        renderFitPreviewCanvas();
-        const a = document.createElement('a');
-        a.href = el.fitPreviewCanvas.toDataURL('image/png');
-        a.download = `MAURUN_FIT_${Date.now()}.png`;
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `MAURUN-FIT-${Date.now()}.png`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast('FOTO FIT PNG DIUNDUH');
+        showToast("KARTU FIT CHECK DIUNDUH");
+      };
+
+      if (state.fitImageDataUrl) {
+        const img = new Image();
+        img.onload = () => renderAndDownload(img);
+        img.src = state.fitImageDataUrl;
+      } else {
+        renderAndDownload(null);
       }
+    });
 
-      // -----------------------------------------------------------------------
-      // STORAGE & VIEW RENDERERS
-      // -----------------------------------------------------------------------
-      function loadRuns() {
-        try {
-          const raw = localStorage.getItem(getRunsStorageKey());
-          return raw ? JSON.parse(raw) : [];
-        } catch (_) {
-          return [];
-        }
-      }
+    // ==================== RIWAYAT & KPI REFRESH ====================
+    function refreshAllDataViews() {
+      const runs = loadRuns();
+      const fits = loadFits();
 
-      function loadFits() {
-        try {
-          const raw = localStorage.getItem(getFitsStorageKey());
-          return raw ? JSON.parse(raw) : [];
-        } catch (_) {
-          return [];
-        }
-      }
+      const totalKm = runs.reduce((acc, r) => acc + Number(r.distanceKm || 0), 0);
+      $("kpiTotalKm").textContent = totalKm.toFixed(2);
+      $("kpiTotalRuns").textContent = runs.length;
+      $("kpiAvgPace").textContent = runs.length > 0 ? runs[0].paceStr : "--:--";
 
-      function renderBeranda() {
-        const runs = loadRuns();
-        const fits = loadFits();
-
-        const totalM = runs.reduce((acc, r) => acc + (r.distanceMeters || 0), 0);
-        const totalMs = runs.reduce((acc, r) => acc + (r.elapsedMs || 0), 0);
-        const totalKm = totalM / 1000;
-
-        el.homeTotalKm.textContent = totalKm.toFixed(2);
-        el.homeTotalRuns.textContent = runs.length;
-        el.homeAvgPace.textContent = totalKm > 0.01 ? formatPace((totalMs / 1000) / totalKm) : '--:--';
-        el.homeFitCount.textContent = fits.length;
-
-        if (runs.length === 0) {
-          el.homeLatestBox.innerHTML = `
-            <div class="font-sans text-xs text-stone">
-              Belum ada catatan lari tersimpan. Ketuk <span class="text-tanLight font-semibold">Mulai Lari Sekarang</span> untuk merekam sesi pertama.
-            </div>
-          `;
-          return;
-        }
-
-        const latest = runs[0];
-        const dStr = new Date(latest.dateISO).toLocaleDateString('id-ID', {
-          weekday: 'short',
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        }).toUpperCase();
-
-        el.homeLatestBox.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      if (runs.length > 0) {
+        const last = runs[0];
+        $("homeLatestBox").innerHTML = `
+          <div class="flex items-center justify-between">
             <div>
-              <div class="font-mono text-[10px] text-tanLight font-semibold uppercase tracking-wider">
-                ${dStr} ${latest.isSimulated ? '• SIMULASI' : '• GPS RECORD'}
-              </div>
-              <div class="font-display font-bold text-base uppercase text-ink mt-0.5">
-                ${(latest.distanceMeters / 1000).toFixed(2)} KM — ${formatPace(latest.avgPaceSec)} /KM
-              </div>
+              <span class="font-mono text-[10px] text-tan">${last.date}</span>
+              <p class="font-display font-extrabold text-lg text-ink mt-0.5">${last.distanceKm.toFixed(2)} KM</p>
             </div>
-            <button id="btn-inspect-latest" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase text-ink">
-              LIHAT DETAIL →
-            </button>
-          </div>
-        `;
-
-        document.getElementById('btn-inspect-latest').addEventListener('click', () => {
-          switchTab('RIWAYAT');
-          openRunDetail(latest.id);
-        });
-      }
-
-      function renderRiwayat() {
-        const runs = loadRuns();
-        const fits = loadFits();
-
-        el.countRuns.textContent = runs.length;
-        el.countFits.textContent = fits.length;
-
-        Array.from(el.panelRuns.children).forEach(c => {
-          if (c.id !== 'empty-runs') c.remove();
-        });
-
-        if (runs.length === 0) {
-          el.emptyRuns.classList.remove('hidden');
-        } else {
-          el.emptyRuns.classList.add('hidden');
-          runs.forEach((run, idx) => {
-            const d = new Date(run.dateISO);
-            const dateStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
-            const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.className = 'tactile-btn liquid-glass rounded-3xl w-full text-left p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-            item.innerHTML = `
-              <div class="flex items-start gap-3">
-                <span class="px-2.5 py-1 rounded-full liquid-glass-subtle font-mono text-[10px] font-bold text-tanLight">#${String(runs.length - idx).padStart(2, '0')}</span>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="font-display font-bold text-sm uppercase text-ink">${dateStr} • ${timeStr}</span>
-                    ${run.isSimulated ? '<span class="font-mono text-[9px] px-2 py-0.5 rounded-full liquid-glass-subtle text-tanLight uppercase">SIM</span>' : ''}
-                  </div>
-                  <div class="font-mono text-[11px] text-stone mt-1">
-                    ${run.coords ? run.coords.length : 0} TITIK GPS • ${run.calories || 0} KCAL
-                  </div>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-3 border-t sm:border-t-0 border-tan/15 pt-2.5 sm:pt-0 font-mono tabular-nums">
-                <div>
-                  <div class="text-[9px] text-stone uppercase">JARAK</div>
-                  <div class="text-sm font-bold text-tanLight">${(run.distanceMeters / 1000).toFixed(2)} KM</div>
-                </div>
-                <div>
-                  <div class="text-[9px] text-stone uppercase">PACE</div>
-                  <div class="text-sm font-bold text-ink">${formatPace(run.avgPaceSec)}</div>
-                </div>
-                <div>
-                  <div class="text-[9px] text-stone uppercase">WAKTU</div>
-                  <div class="text-sm font-bold text-ink">${formatDuration(run.elapsedMs)}</div>
-                </div>
-              </div>
-            `;
-            item.addEventListener('click', () => openRunDetail(run.id));
-            el.panelRuns.appendChild(item);
-          });
-        }
-
-        el.panelFits.innerHTML = '';
-        if (fits.length === 0) {
-          el.panelFits.innerHTML = `
-            <div class="col-span-full liquid-glass rounded-3xl p-8 text-center font-sans text-xs text-stone">
-              Belum ada foto Fit Check tersimpan. Buka tab <span class="text-tanLight font-semibold">Fit Check</span> di bilah bawah.
+            <div class="text-right font-mono">
+              <span class="text-xs font-bold text-tanLight block">${last.paceStr} /km</span>
+              <span class="text-[10px] text-muted">${last.durationStr}</span>
             </div>
-          `;
-        } else {
-          fits.forEach(fit => {
-            const card = document.createElement('div');
-            card.className = 'liquid-glass rounded-2xl p-2.5 flex flex-col gap-2';
-            card.innerHTML = `
-              <img src="${fit.imageDataUrl}" alt="Fit Check" class="w-full aspect-[9/16] object-cover rounded-xl border border-tan/20" />
-              <div class="font-mono text-[10px] font-bold text-ink truncate px-1">${fit.gear}</div>
-              <a href="${fit.imageDataUrl}" download="${fit.id}.jpg" class="tactile-btn liquid-glass-subtle rounded-xl block text-center py-2 font-mono text-[10px] font-bold uppercase text-tanLight">
-                ↓ UNDUH
-              </a>
-            `;
-            el.panelFits.appendChild(card);
-          });
-        }
+          </div>`;
+      } else {
+        $("homeLatestBox").innerHTML = '<p class="text-xs text-muted">Belum ada catatan lari tersimpan. Mulai sesi pertama untuk merekam rute GPS.</p>';
       }
 
-      function openRunDetail(runId) {
-        const run = loadRuns().find(r => r.id === runId);
-        if (!run) return;
-        state.selectedRunId = run.id;
+      $("countRuns").textContent = runs.length;
+      $("countFits").textContent = fits.length;
+      renderRiwayat();
+    }
 
-        const d = new Date(run.dateISO);
-        el.detailDateTag.textContent = `${run.id} • ${d.toLocaleDateString('id-ID', { dateStyle: 'full' }).toUpperCase()}`;
-        el.detailTitle.textContent = `SESI LARI ${(run.distanceMeters / 1000).toFixed(2)} KM`;
-        el.detailDist.textContent = `${(run.distanceMeters / 1000).toFixed(2)} KM`;
-        el.detailDur.textContent = formatDuration(run.elapsedMs);
-        el.detailPace.textContent = `${formatPace(run.avgPaceSec)} /KM`;
-        el.detailKcal.textContent = `${run.calories || 0} KCAL`;
+    function renderRiwayat() {
+      const runs = loadRuns();
+      const fits = loadFits();
 
-        el.detailSplitsBody.innerHTML = '';
-        if (run.splits && run.splits.length > 0) {
-          run.splits.forEach(s => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td class="py-2.5 px-3.5 font-bold text-tanLight">${s.km} KM</td>
-              <td class="py-2.5 px-3.5 text-ink">${formatPace(s.paceSecPerKm)} /KM</td>
-              <td class="py-2.5 px-3.5 text-stone">${formatDuration(s.cumulativeMs)}</td>
-            `;
-            el.detailSplitsBody.appendChild(tr);
-          });
-        } else {
-          el.detailSplitsBody.innerHTML = `
-            <tr><td colspan="3" class="py-3.5 px-3.5 text-stone text-center">Belum ada split 1 KM penuh.</td></tr>
-          `;
-        }
+      $("panelRuns").innerHTML =
+        runs.length === 0
+          ? '<div class="liquid-glass-subtle rounded-2xl p-4 text-xs text-muted text-center">Belum ada riwayat sesi lari untuk akun ini.</div>'
+          : runs
+              .map(
+                (r) => `
+              <div class="liquid-glass rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-[10px] text-tan">${r.date}</span>
+                  <p class="font-display font-extrabold text-xl text-ink mt-0.5">${r.distanceKm.toFixed(2)} KM</p>
+                  <span class="font-mono text-[10px] text-muted">${r.calories || 0} kcal</span>
+                </div>
+                <div class="text-right font-mono">
+                  <span class="text-sm font-bold text-tanLight block">${r.paceStr} /km</span>
+                  <span class="text-[11px] text-muted">${r.durationStr}</span>
+                </div>
+              </div>`
+              )
+              .join("");
 
-        el.detailModal.classList.remove('hidden');
+      $("panelFits").innerHTML =
+        fits.length === 0
+          ? '<div class="col-span-2 liquid-glass-subtle rounded-2xl p-4 text-xs text-muted text-center">Belum ada kartu Fit Check tersimpan.</div>'
+          : fits
+              .map(
+                (f) => `
+              <div class="liquid-glass rounded-2xl overflow-hidden p-1.5">
+                <img src="${f.dataUrl}" alt="Fit Card" class="w-full aspect-[9/16] object-cover rounded-xl" />
+              </div>`
+              )
+              .join("");
+    }
 
-        setTimeout(() => {
-          if (!state.detailMap) {
-            state.detailMap = L.map('detail-map', {
-              zoomControl: true,
-              attributionControl: false,
-              preferCanvas: true,
-              fadeAnimation: false,
-              zoomAnimation: false,
-              markerZoomAnimation: false
-            });
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-              subdomains: 'abcd',
-              maxZoom: 20
-            }).addTo(state.detailMap);
-          }
+    $("subtabRuns").addEventListener("click", () => {
+      $("panelRuns").classList.remove("hidden");
+      $("panelFits").classList.add("hidden");
+      $("subtabRuns").classList.add("nav-pill-active");
+      $("subtabFits").classList.remove("nav-pill-active");
+    });
 
-          state.detailMap.invalidateSize();
-          if (state.detailPolyline) state.detailMap.removeLayer(state.detailPolyline);
+    $("subtabFits").addEventListener("click", () => {
+      $("panelFits").classList.remove("hidden");
+      $("panelRuns").classList.add("hidden");
+      $("subtabFits").classList.add("nav-pill-active");
+      $("subtabRuns").classList.remove("nav-pill-active");
+    });
 
-          if (run.coords && run.coords.length > 0) {
-            const latLngs = run.coords.map(c => [c.lat, c.lng]);
-            state.detailPolyline = L.polyline(latLngs, { color: '#DFC29E', weight: 5, opacity: 1 }).addTo(state.detailMap);
-            if (latLngs.length > 1) {
-              state.detailMap.fitBounds(state.detailPolyline.getBounds(), { padding: [30, 30] });
-            } else {
-              state.detailMap.setView(latLngs[0], 16);
-            }
-          }
-        }, 60);
-      }
-
-      // -----------------------------------------------------------------------
-      // GPX & PNG EXPORTS
-      // -----------------------------------------------------------------------
-      function exportSelectedGpx() {
-        const run = loadRuns().find(r => r.id === state.selectedRunId);
-        if (!run || !run.coords || run.coords.length === 0) {
-          showToast('TIDAK ADA KOORDINAT UNTUK GPX');
-          return;
-        }
-        const trkpts = run.coords
-          .map(pt => `      <trkpt lat="${pt.lat.toFixed(7)}" lon="${pt.lng.toFixed(7)}"><ele>${(pt.ele || 0).toFixed(1)}</ele><time>${new Date(pt.timestamp).toISOString()}</time></trkpt>`)
-          .join('\n');
-
-        const gpx = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="MAURUN by Liant Graph" xmlns="http://www.topografix.com/GPX/1/1">
-  <metadata><name>MAURUN ${(run.distanceMeters / 1000).toFixed(2)} km</name><time>${run.dateISO}</time></metadata>
-  <trk><name>${run.id}</name><type>running</type><trkseg>\n${trkpts}\n    </trkseg></trk>
-</gpx>`;
-
-        const blob = new Blob([gpx], { type: 'application/gpx+xml' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${run.id}.gpx`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('FILE .GPX DIUNDUH');
-      }
-
-      function exportSelectedPng() {
-        const run = loadRuns().find(r => r.id === state.selectedRunId);
-        if (!run) return;
-
-        const canvas = el.shareCanvas;
-        const ctx = canvas.getContext('2d');
-        const W = canvas.width;
-        const H = canvas.height;
-
-        ctx.fillStyle = '#0B0B0A';
-        ctx.fillRect(0, 0, W, H);
-
-        const glow = ctx.createRadialGradient(W * 0.3, H * 0.25, 40, W * 0.3, H * 0.25, 680);
-        glow.addColorStop(0, 'rgba(200, 169, 134, 0.24)');
-        glow.addColorStop(1, 'rgba(11, 11, 10, 0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, W, H);
-
-        drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 64);
-        ctx.fillStyle = 'rgba(24, 22, 19, 0.72)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(223, 194, 158, 0.38)';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-        ctx.fillStyle = '#F6F2EC';
-        ctx.font = '800 54px "Syne", sans-serif';
-        ctx.fillText('MAURUN', 92, 148);
-
-        const dStr = new Date(run.dateISO).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
-        ctx.fillStyle = '#A49B8E';
-        ctx.font = '600 26px "JetBrains Mono", monospace';
-        ctx.fillText(`TELEMETRY • ${dStr}`, 92, 212);
-
-        if (run.coords && run.coords.length > 1) {
-          let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-          run.coords.forEach(c => {
-            if (c.lat < minLat) minLat = c.lat;
-            if (c.lat > maxLat) maxLat = c.lat;
-            if (c.lng < minLng) minLng = c.lng;
-            if (c.lng > maxLng) maxLng = c.lng;
-          });
-          const boxX = 110, boxY = 340, boxW = W - 220, boxH = 740;
-          const latSpan = Math.max(0.0005, maxLat - minLat);
-          const lngSpan = Math.max(0.0005, maxLng - minLng);
-          const scale = Math.min(boxW / lngSpan, boxH / latSpan);
-          const offsetX = boxX + (boxW - lngSpan * scale) / 2;
-          const offsetY = boxY + (boxH - latSpan * scale) / 2;
-
-          ctx.strokeStyle = '#DFC29E';
-          ctx.lineWidth = 14;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          run.coords.forEach((c, idx) => {
-            const x = offsetX + (c.lng - minLng) * scale;
-            const y = offsetY + (maxLat - c.lat) * scale;
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = '#A49B8E';
-        ctx.font = '700 28px "JetBrains Mono", monospace';
-        ctx.fillText('JARAK TEMPUH', 92, 1230);
-        ctx.fillStyle = '#DFC29E';
-        ctx.font = '800 152px "JetBrains Mono", monospace';
-        ctx.fillText(`${(run.distanceMeters / 1000).toFixed(2)}`, 88, 1390);
-        ctx.fillStyle = '#F6F2EC';
-        ctx.font = '700 40px "JetBrains Mono", monospace';
-        ctx.fillText('KILOMETER', 92, 1455);
-
-        ctx.fillStyle = '#A49B8E';
-        ctx.font = '700 26px "JetBrains Mono", monospace';
-        ctx.fillText('DURASI', 92, 1590);
-        ctx.fillText('AVG PACE', 560, 1590);
-        ctx.fillStyle = '#F6F2EC';
-        ctx.font = '800 64px "JetBrains Mono", monospace';
-        ctx.fillText(formatDuration(run.elapsedMs), 92, 1672);
-        ctx.fillText(`${formatPace(run.avgPaceSec)}/KM`, 560, 1672);
-
-        ctx.fillStyle = '#A49B8E';
-        ctx.font = '500 22px "JetBrains Mono", monospace';
-        ctx.fillText('MAURUN • by Liant Graph', 92, 1785);
-
-        const a = document.createElement('a');
-        a.href = canvas.toDataURL('image/png');
-        a.download = `${run.id}_CARD.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast('SHARE CARD PNG DIUNDUH');
-      }
-
-      // -----------------------------------------------------------------------
-      // INIT
-      // -----------------------------------------------------------------------
-      function init() {
-        updateClock();
-        setInterval(updateClock, 15000);
-        probeGps(false);
-        setupHoldToFinish();
-
-        try {
-          const savedSession = JSON.parse(localStorage.getItem(ACTIVE_SESSION_KEY) || 'null');
-          if (savedSession && savedSession.uid) {
-            applyUserSession(savedSession, true);
-          } else {
-            el.authModal.classList.remove('hidden');
-          }
-        } catch (_) {
-          el.authModal.classList.remove('hidden');
-        }
-
-        if (firebaseAuth) {
-          onAuthStateChanged(firebaseAuth, (fbUser) => {
-            if (fbUser) {
-              applyUserSession({
-                uid: fbUser.uid,
-                name: fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Pelari'),
-                email: fbUser.email || '',
-                provider: fbUser.providerData && fbUser.providerData[0] ? fbUser.providerData[0].providerId : 'firebase'
-              }, true);
-            }
-          });
-        }
-
-        el.btnAccountPill.addEventListener('click', () => {
-          updateAuthModalView();
-          el.authModal.classList.remove('hidden');
-        });
-        el.btnCloseAuth.addEventListener('click', () => el.authModal.classList.add('hidden'));
-        el.btnContinueApp.addEventListener('click', () => el.authModal.classList.add('hidden'));
-        el.btnLogout.addEventListener('click', handleLogout);
-        el.authTabLogin.addEventListener('click', () => setAuthFormMode('LOGIN'));
-        el.authTabRegister.addEventListener('click', () => setAuthFormMode('REGISTER'));
-        el.btnGoogleSignin.addEventListener('click', handleGoogleSignIn);
-        el.authForm.addEventListener('submit', handleEmailAuthSubmit);
-        el.btnGuestMode.addEventListener('click', () => {
-          applyUserSession({
-            uid: 'guest',
-            name: 'Tamu',
-            email: 'Mode Tamu Lokal',
-            provider: 'guest'
-          }, true);
-          showToast('MASUK SEBAGAI TAMU');
-        });
-
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.nav));
-        });
-
-        el.btnGpsStatus.addEventListener('click', () => {
-          if (state.isSimulating) {
-            showToast('MODE SIMULASI SEDANG AKTIF');
-            return;
-          }
-          probeGps(true);
-        });
-        el.btnToastClose.addEventListener('click', () => el.toastBar.classList.add('hidden'));
-
-        el.quickStartGps.addEventListener('click', () => {
-          setSimulationMode(false);
-          switchTab('LARI');
-        });
-        el.quickStartSim.addEventListener('click', () => {
-          setSimulationMode(true);
-          switchTab('LARI');
-          showToast('MODE SIMULASI SIAP — KETUK MULAI LARI');
-        });
-        el.quickFitCheck.addEventListener('click', () => switchTab('FIT'));
-        el.homeToRiwayat.addEventListener('click', () => switchTab('RIWAYAT'));
-
-        el.btnToggleSim.addEventListener('click', () => setSimulationMode(!state.isSimulating));
-        el.btnRecenter.addEventListener('click', () => {
-          state.autoFollow = true;
-          updateAutoFollowUI();
-          if (state.liveMap) state.liveMap.setView([state.simAnchor.lat, state.simAnchor.lng], 17, { animate: false });
-        });
-        el.btnStart.addEventListener('click', startRun);
-        el.btnPause.addEventListener('click', pauseRun);
-        el.btnResume.addEventListener('click', resumeRun);
-
-        el.btnOpenCamera.addEventListener('click', startFitCamera);
-        el.inputFitFile.addEventListener('change', handleFitFile);
-        el.inputFitCapture.addEventListener('change', handleFitFile);
-        el.btnSnapPhoto.addEventListener('click', snapFitPhoto);
-        el.btnStopCamera.addEventListener('click', stopCameraStream);
-        el.btnFlipCamera.addEventListener('click', () => {
-          state.cameraFacing = state.cameraFacing === 'environment' ? 'user' : 'environment';
-          startFitCamera();
-        });
-
-        document.querySelectorAll('.fit-preset-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.fitPreset = btn.dataset.fitPreset;
-            document.querySelectorAll('.fit-preset-btn').forEach(b => {
-              b.className = 'fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 liquid-glass-subtle font-mono text-[10px] font-bold uppercase text-stone';
-            });
-            btn.className = 'fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 nav-pill-active font-mono text-[10px] font-bold uppercase';
-            renderFitPreviewCanvas();
-          });
-        });
-
-        el.fitRunSelect.addEventListener('change', renderFitPreviewCanvas);
-        el.fitGearInput.addEventListener('input', renderFitPreviewCanvas);
-        el.fitLocInput.addEventListener('input', renderFitPreviewCanvas);
-        el.btnSaveFit.addEventListener('click', saveFitToGallery);
-        el.btnDownloadFit.addEventListener('click', downloadFitPng);
-
-        el.subtabRuns.addEventListener('click', () => {
-          el.panelRuns.classList.remove('hidden');
-          el.panelFits.classList.add('hidden');
-          el.panelFits.classList.remove('grid');
-          el.subtabRuns.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active';
-          el.subtabFits.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink';
-        });
-        el.subtabFits.addEventListener('click', () => {
-          el.panelRuns.classList.add('hidden');
-          el.panelFits.classList.remove('hidden');
-          el.panelFits.classList.add('grid');
-          el.subtabFits.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active';
-          el.subtabRuns.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink';
-        });
-
-        el.btnCloseDetail.addEventListener('click', () => el.detailModal.classList.add('hidden'));
-        el.btnDetailFit.addEventListener('click', () => {
-          el.detailModal.classList.add('hidden');
-          switchTab('FIT');
-          populateFitRunDropdown(state.selectedRunId);
-          renderFitPreviewCanvas();
-        });
-        el.btnExportGpx.addEventListener('click', exportSelectedGpx);
-        el.btnExportPng.addEventListener('click', exportSelectedPng);
-        el.btnDeleteRun.addEventListener('click', () => {
-          if (!state.selectedRunId) return;
-          const runs = loadRuns().filter(r => r.id !== state.selectedRunId);
-          localStorage.setItem(getRunsStorageKey(), JSON.stringify(runs));
-          el.detailModal.classList.add('hidden');
-          renderRiwayat();
-          renderBeranda();
-          showToast('CATATAN LARI DIHAPUS');
-        });
-      }
-
-      window.addEventListener('DOMContentLoaded', init);
-    })();
+    // Boot
+    refreshAllDataViews();
+    locateUserOnce();
   </script>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js"; // atau versi yang muncul di console kamu
-  import { getAuth } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCjXP0k0r8kRWVf5e6Pq...",
-    authDomain: "maurun-729c4.firebaseapp.com",
-    projectId: "maurun-729c4",
-    storageBucket: "maurun-729c4.firebasestorage.app",
-    messagingSenderId: "878568802720",
-    appId: "1:878568802720:web:5dfdd6c18b14ab04b0bc5"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-</script>
-</body>
-</html>b03bcc5"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-</script>
 </body>
 </html>
