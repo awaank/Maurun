@@ -1,4 +1,2309 @@
 <!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B0B0A" />
+  <title>MAURUN — Liquid Glass Run Telemetry &amp; Fit Studio</title>
+
+  <!-- Google Fonts: Syne + Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0B0A',
+            charcoal: '#141311',
+            tan: '#C8A986',
+            tanLight: '#DFC29E',
+            tanDark: '#9A7D5E',
+            ink: '#F6F2EC',
+            stone: '#A49B8E',
+            alertRed: '#E05246'
+          },
+          fontFamily: {
+            display: ['"Syne"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0B0B0A;
+      --accent-tan: #C8A986;
+      --accent-tan-light: #DFC29E;
+      --text-ink: #F6F2EC;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Static Ambient Warm Mocha Refraction Backdrop (Smooth Android GPU Performance) */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      contain: strict;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(200, 169, 134, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 34%, rgba(223, 194, 158, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 38% 86%, rgba(154, 125, 94, 0.20) 0%, transparent 50%),
+        #0B0B0A;
+    }
+
+    /* Optimized Liquid Glass Surface */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(155deg, rgba(34, 31, 27, 0.84) 0%, rgba(18, 17, 15, 0.80) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      contain: layout style paint;
+      box-shadow:
+        0 12px 28px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 245, 232, 0.22),
+        inset 0 -1px 0 0 rgba(200, 169, 134, 0.08);
+    }
+
+    /* 1px Specular Gradient Rim */
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        145deg,
+        rgba(223, 194, 158, 0.38) 0%,
+        rgba(200, 169, 134, 0.12) 45%,
+        rgba(255, 255, 255, 0.04) 75%,
+        rgba(200, 169, 134, 0.22) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Lightweight Inner Glass Card */
+    .liquid-glass-subtle {
+      position: relative;
+      background: linear-gradient(160deg, rgba(255, 245, 232, 0.07) 0%, rgba(255, 245, 232, 0.025) 100%);
+      border: 1px solid rgba(200, 169, 134, 0.18);
+      box-shadow: inset 0 1px 0 0 rgba(255, 248, 238, 0.12);
+    }
+
+    /* Floating Header & Bottom Dock Surface */
+    .liquid-glass-nav {
+      background: linear-gradient(155deg, rgba(32, 29, 25, 0.90) 0%, rgba(16, 15, 13, 0.88) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(223, 194, 158, 0.28);
+      box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.78),
+        inset 0 1px 0 0 rgba(255, 245, 232, 0.22);
+    }
+
+    /* Warm Mocha Liquid Button */
+    .liquid-btn-tan {
+      position: relative;
+      background: linear-gradient(135deg, #DFC29E 0%, #C8A986 55%, #B08E6B 100%);
+      color: #0B0B0A;
+      box-shadow:
+        0 10px 26px -6px rgba(200, 169, 134, 0.42),
+        inset 0 1.5px 1px rgba(255, 252, 246, 0.65),
+        inset 0 -1.5px 2px rgba(74, 54, 34, 0.35);
+    }
+
+    .liquid-btn-tan:hover {
+      background: linear-gradient(135deg, #E8CEAE 0%, #D3B592 55%, #BC9B77 100%);
+    }
+
+    /* Tactile Press */
+    .tactile-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, background 0.18s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .tactile-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Floating Navigation Capsule */
+    .nav-pill-active {
+      background: linear-gradient(150deg, rgba(223, 194, 158, 0.24) 0%, rgba(200, 169, 134, 0.1) 100%);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 246, 234, 0.36),
+        0 4px 14px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(223, 194, 158, 0.35);
+      color: #DFC29E;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(200, 169, 134, 0.28); border-radius: 9999px; }
+
+    /* Leaflet Dark Map Overrides */
+    .leaflet-container {
+      background: #080807 !important;
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(11, 11, 10, 0.72) !important;
+      color: #A49B8E !important;
+      font-size: 9px !important;
+      border-top-left-radius: 10px;
+      padding: 2px 6px !important;
+    }
+    .leaflet-control-attribution a { color: #C8A986 !important; }
+    .leaflet-control-zoom {
+      border: 1px solid rgba(200, 169, 134, 0.24) !important;
+      border-radius: 14px !important;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: rgba(22, 20, 18, 0.85) !important;
+      color: #F6F2EC !important;
+      border-bottom: 1px solid rgba(200, 169, 134, 0.16) !important;
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 30px !important;
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background-color: #C8A986 !important;
+      color: #0B0B0A !important;
+    }
+
+    /* Live Runner Reticle */
+    .runner-reticle {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .runner-reticle-core {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #DFC29E;
+      border: 2px solid #0B0B0A;
+      box-shadow: 0 0 8px rgba(223, 194, 158, 0.75);
+      z-index: 2;
+    }
+    .runner-reticle-ring {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1.5px solid #C8A986;
+      opacity: 0;
+      transform: scale(0.7);
+      pointer-events: none;
+    }
+    body.is-running .runner-reticle-ring {
+      will-change: transform, opacity;
+      animation: reticlePulse 2s ease-out infinite;
+    }
+    @keyframes reticlePulse {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .start-beacon {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #F6F2EC;
+      border: 2.5px solid #0B0B0A;
+      box-shadow: 0 0 10px rgba(246, 242, 236, 0.6);
+    }
+
+    /* Hold-to-Finish Progress Fill */
+    .hold-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(224, 82, 70, 0.85), rgba(224, 82, 70, 0.95));
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .pt-safe { padding-top: max(12px, var(--safe-top)); }
+    .pb-dock-safe { padding-bottom: calc(114px + var(--safe-bottom)); }
+  </style>
+</head>
+<body class="bg-obsidian text-ink flex flex-col min-h-screen relative">
+
+  <!-- Static Ambient Warm Mocha Refraction Layer -->
+  <div class="ambient-stage" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING LIQUID GLASS TOP HEADER                                      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 pt-safe px-3 sm:px-4 pb-2">
+    <div class="max-w-3xl mx-auto liquid-glass-nav rounded-full px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- MAURUN Clean Brand Mark -->
+      <div class="flex items-baseline gap-2.5 pl-1">
+        <span class="font-display font-extrabold text-base sm:text-lg tracking-wider leading-none text-ink">
+          MAURUN
+        </span>
+        <span class="font-mono text-[9px] tracking-widest text-stone/80 hidden sm:inline">
+          by Liant Graph
+        </span>
+      </div>
+
+      <!-- Right Header Controls: Single GPS Status Button -->
+      <div class="flex items-center gap-2">
+        <button id="btn-gps-status" type="button" class="tactile-btn rounded-full px-3 py-1.5 liquid-glass-subtle hover:border-tan/50 flex items-center gap-2" title="Ketuk untuk cek izin GPS">
+          <span id="gps-dot" class="w-2 h-2 rounded-full bg-tan inline-block shadow-[0_0_8px_#C8A986]"></span>
+          <span id="gps-text" class="font-mono text-[10px] font-semibold tracking-wider text-ink tabular-nums">
+            GPS: STANDBY
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NON-INTRUSIVE LIQUID GLASS TOAST -->
+  <div id="toast-bar" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md liquid-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-tanLight shrink-0 shadow-[0_0_8px_#DFC29E]"></span>
+      <span id="toast-msg" class="font-mono text-xs font-semibold tracking-wide text-ink">SYSTEM READY</span>
+    </div>
+    <button id="btn-toast-close" type="button" class="font-mono text-xs text-stone hover:text-tanLight px-1">✕</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: BERANDA (LIQUID GLASS OVERVIEW & QUICK LAUNCHER)              -->
+  <!-- ===================================================================== -->
+  <main id="view-beranda" class="relative z-10 flex-1 flex flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-2 pb-dock-safe gap-4">
+    <!-- Hero Glass Card -->
+    <section class="liquid-glass rounded-3xl p-5 sm:p-7">
+      <div class="flex items-center justify-between font-mono text-[10px] tracking-widest text-stone uppercase mb-3">
+        <span class="px-2.5 py-1 rounded-full liquid-glass-subtle text-tanLight">TELEMETRI 01</span>
+        <span id="home-clock" class="tabular-nums">--:-- WIB</span>
+      </div>
+
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight leading-[1.02] text-ink">
+        LARI TERUKUR.<br />
+        <span class="text-tanLight">GAYA TERARSIP.</span>
+      </h1>
+
+      <p class="font-sans text-xs sm:text-sm text-stone max-w-lg mt-3 leading-relaxed">
+        Rekam rute, pace per kilometer, dan jarak tempuh langsung lewat GPS browser. Abadikan <em>outfit</em> larimu dalam kartu kaca beresolusi tinggi.
+      </p>
+
+      <!-- 4-Cell Cumulative Stats Glass Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-6">
+        <div class="liquid-glass-subtle rounded-2xl p-3.5">
+          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">TOTAL JARAK</div>
+          <div class="font-mono font-extrabold text-2xl text-tanLight tabular-nums mt-1">
+            <span id="home-total-km">0.00</span> <span class="text-[10px] text-stone font-normal">KM</span>
+          </div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3.5">
+          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">TOTAL SESI</div>
+          <div id="home-total-runs" class="font-mono font-extrabold text-2xl text-ink tabular-nums mt-1">0</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3.5">
+          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">AVG PACE</div>
+          <div class="font-mono font-extrabold text-2xl text-ink tabular-nums mt-1">
+            <span id="home-avg-pace">--:--</span> <span class="text-[10px] text-stone font-normal">/KM</span>
+          </div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3.5">
+          <div class="font-mono text-[10px] tracking-wider text-stone uppercase">KOLEKSI FIT</div>
+          <div class="font-mono font-extrabold text-2xl text-tan tabular-nums mt-1">
+            <span id="home-fit-count">0</span> <span class="text-[10px] text-stone font-normal">FOTO</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Quick Actions -->
+    <section class="space-y-2.5">
+      <div class="px-1 font-mono text-[10px] font-semibold tracking-widest text-stone uppercase">
+        AKSI CEPAT
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="quick-start-gps" type="button" class="tactile-btn liquid-btn-tan rounded-3xl text-left p-5 flex items-center justify-between">
+          <div>
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest opacity-75">GPS LANGSUNG</div>
+            <div class="font-display font-extrabold text-lg uppercase mt-0.5">MULAI LARI SEKARANG</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-obsidian/15 flex items-center justify-center font-mono text-lg font-extrabold">
+            →
+          </div>
+        </button>
+
+        <button id="quick-start-sim" type="button" class="tactile-btn liquid-glass rounded-3xl text-left p-5 hover:border-tan/50 flex items-center justify-between">
+          <div>
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-widest text-tanLight">UJI COBA INDOOR</div>
+            <div class="font-display font-extrabold text-lg uppercase mt-0.5 text-ink">SIMULASI RUTE</div>
+          </div>
+          <div class="w-10 h-10 rounded-full liquid-glass-subtle flex items-center justify-center font-mono text-lg font-bold text-tanLight">
+            →
+          </div>
+        </button>
+      </div>
+
+      <button id="quick-fit-check" type="button" class="tactile-btn liquid-glass rounded-3xl w-full text-left p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl liquid-glass-subtle flex items-center justify-center text-tanLight shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm uppercase text-ink">FIT CHECK STUDIO</div>
+            <div class="font-sans text-xs text-stone">Foto outfit &amp; sepatu lari dengan overlay telemetri</div>
+          </div>
+        </div>
+        <span class="px-3 py-1.5 rounded-full liquid-glass-subtle font-mono text-[10px] font-bold text-tanLight">BUKA</span>
+      </button>
+    </section>
+
+    <!-- Latest Run Highlight -->
+    <section class="liquid-glass rounded-3xl p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-mono text-[10px] font-semibold tracking-widest text-stone uppercase">CATATAN TERAKHIR</span>
+        <button id="home-to-riwayat" type="button" class="font-mono text-[10px] font-semibold text-tanLight hover:underline uppercase">
+          SEMUA RIWAYAT →
+        </button>
+      </div>
+
+      <div id="home-latest-box" class="liquid-glass-subtle rounded-2xl p-4">
+        <div class="font-sans text-xs text-stone">
+          Belum ada catatan lari tersimpan. Ketuk <span class="text-tanLight font-semibold">Mulai Lari Sekarang</span> untuk merekam sesi pertama.
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle Designer Signature -->
+    <footer class="pt-1 pb-2 text-center">
+      <span class="font-mono text-[10px] tracking-widest text-stone/65">
+        MAURUN TELEMETRY — by Liant Graph
+      </span>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: LARI (INTERACTIVE DARK MAP + FLOATING LIQUID GLASS HUD)       -->
+  <!-- ===================================================================== -->
+  <main id="view-lari" class="hidden relative z-10 flex-1 flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-1 pb-dock-safe gap-3">
+    <!-- Interactive Map Container with Floating Liquid Glass Controls -->
+    <section class="relative w-full h-[43vh] min-h-[260px] rounded-3xl overflow-hidden liquid-glass">
+      <div id="live-map" class="w-full h-full z-10"></div>
+
+      <!-- Top Floating Sensor & Sim Pill Bar -->
+      <div class="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+        <div class="liquid-glass rounded-full px-3 py-1.5 flex items-center gap-2 pointer-events-auto">
+          <span id="tracker-mode-dot" class="w-2 h-2 rounded-full bg-tanLight shadow-[0_0_8px_#DFC29E]"></span>
+          <span id="tracker-mode-text" class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
+            GPS REAL-TIME
+          </span>
+        </div>
+
+        <button id="btn-toggle-sim" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-tanLight pointer-events-auto">
+          SIMULASI
+        </button>
+      </div>
+
+      <!-- Bottom Floating Map Utilities -->
+      <div class="absolute bottom-3 inset-x-3 z-20 flex items-end justify-between gap-2 pointer-events-none">
+        <div class="liquid-glass rounded-full px-3 py-1.5 font-mono text-[10px] text-stone tabular-nums">
+          <span id="coord-readout">LAT --.----- • LON ---.-----</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5 items-end pointer-events-auto">
+          <div class="liquid-glass rounded-full px-2.5 py-1 font-mono text-[9px] text-stone flex items-center gap-1.5">
+            <span id="wakelock-dot" class="w-1.5 h-1.5 rounded-full bg-stone"></span>
+            <span id="wakelock-text">LAYAR: STANDBY</span>
+          </div>
+
+          <button id="btn-recenter" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-tanLight inline-block"></span>
+            <span id="recenter-text">AUTO-LOCK</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Liquid Glass Telemetry HUD -->
+    <section class="liquid-glass rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+      <!-- Primary Hero Metrics -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-semibold tracking-wider text-stone uppercase">JARAK TEMPUH</span>
+            <span class="font-mono text-[10px] font-bold text-tanLight">KM</span>
+          </div>
+          <div id="metric-distance" class="font-mono font-extrabold text-4xl sm:text-5xl tracking-tighter text-tanLight tabular-nums mt-1.5 leading-none">
+            0.00
+          </div>
+        </div>
+
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-semibold tracking-wider text-stone uppercase">DURASI</span>
+            <span id="run-state-badge" class="font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-stone uppercase">SIAP</span>
+          </div>
+          <div id="metric-duration" class="font-mono font-extrabold text-2xl sm:text-4xl tracking-tight text-ink tabular-nums mt-2.5 leading-none">
+            00:00:00
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary 4-Column Metrics -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">PACE SAAT INI</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="metric-curr-pace" class="font-mono font-bold text-lg sm:text-xl text-tanLight tabular-nums">--:--</span>
+            <span class="font-mono text-[9px] text-stone">/KM</span>
+          </div>
+        </div>
+
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">AVG PACE</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="metric-avg-pace" class="font-mono font-bold text-lg sm:text-xl text-ink tabular-nums">--:--</span>
+            <span class="font-mono text-[9px] text-stone">/KM</span>
+          </div>
+        </div>
+
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">KALORI</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="metric-calories" class="font-mono font-bold text-lg sm:text-xl text-ink tabular-nums">0</span>
+            <span class="font-mono text-[9px] text-stone">KCAL</span>
+          </div>
+        </div>
+
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[9px] tracking-wider text-stone uppercase">SPLIT 1KM</div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="metric-last-split" class="font-mono font-bold text-lg sm:text-xl text-tan tabular-nums">--:--</span>
+            <span id="metric-split-km" class="font-mono text-[9px] text-stone">KM 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Glass Controls -->
+      <div>
+        <!-- IDLE -->
+        <div id="controls-idle">
+          <button id="btn-start" type="button" class="tactile-btn liquid-btn-tan rounded-2xl w-full py-4 px-5 font-display font-extrabold text-base sm:text-lg tracking-wider uppercase flex items-center justify-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-obsidian inline-block"></span>
+            MULAI LARI
+          </button>
+        </div>
+
+        <!-- RUNNING -->
+        <div id="controls-running" class="hidden">
+          <button id="btn-pause" type="button" class="tactile-btn rounded-2xl w-full py-4 px-5 bg-ink hover:bg-white text-obsidian font-display font-extrabold text-base sm:text-lg tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-lg">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
+              <rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
+            </svg>
+            JEDA LARI
+          </button>
+        </div>
+
+        <!-- PAUSED -->
+        <div id="controls-paused" class="hidden grid grid-cols-2 gap-2.5">
+          <button id="btn-resume" type="button" class="tactile-btn liquid-btn-tan rounded-2xl py-4 px-3 font-display font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5,3 19,12 5,21"></polygon>
+            </svg>
+            LANJUT
+          </button>
+
+          <button id="btn-finish" type="button" class="tactile-btn relative overflow-hidden rounded-2xl py-4 px-3 liquid-glass-subtle border border-alertRed/60 text-ink font-display font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2">
+            <div id="finish-hold-bar" class="hold-fill"></div>
+            <span class="relative z-10 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-alertRed inline-block"></span>
+              <span id="finish-btn-text">TAHAN SELESAI</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: FIT CHECK (OUTFIT & GEAR LIQUID GLASS CAMERA STUDIO)          -->
+  <!-- ===================================================================== -->
+  <main id="view-fit" class="hidden relative z-10 flex-1 flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-1 pb-dock-safe gap-4">
+    <!-- Top Studio Header Card -->
+    <section class="liquid-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="font-mono text-[10px] font-semibold tracking-widest text-tanLight uppercase">FIT CHECK STUDIO</div>
+        <h2 class="font-display font-bold text-base sm:text-lg uppercase text-ink">DOKUMENTASI OUTFIT &amp; SEPATU</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-open-camera" type="button" class="tactile-btn liquid-btn-tan rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider">
+          KAMERA
+        </button>
+        <label class="tactile-btn liquid-glass-subtle rounded-full px-4 py-2 text-ink font-mono text-xs font-bold uppercase tracking-wider cursor-pointer hover:border-tan/50">
+          GALERI
+          <input id="input-fit-file" type="file" accept="image/*" class="hidden" />
+        </label>
+        <label class="tactile-btn liquid-glass-subtle rounded-full px-3.5 py-2 text-tanLight font-mono text-xs font-bold uppercase tracking-wider cursor-pointer hover:border-tan/50" title="Buka kamera bawaan HP">
+          FOTO HP
+          <input id="input-fit-capture" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Viewfinder / Preview Canvas -->
+    <section class="liquid-glass rounded-3xl p-4 flex flex-col items-center">
+      <div class="w-full max-w-[295px] sm:max-w-[315px] rounded-2xl overflow-hidden border border-tan/25 bg-[#090908] relative aspect-[9/16] flex items-center justify-center shadow-2xl">
+        <video id="fit-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+        <canvas id="fit-preview-canvas" width="1080" height="1920" class="w-full h-full object-contain"></canvas>
+
+        <!-- Live Camera Controls -->
+        <div id="camera-controls-bar" class="hidden absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 z-20">
+          <button id="btn-flip-camera" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-2 font-mono text-[10px] font-bold uppercase text-ink">
+            BALIK
+          </button>
+          <button id="btn-snap-photo" type="button" class="tactile-btn liquid-btn-tan rounded-full px-5 py-2.5 font-display font-extrabold text-xs uppercase tracking-wider">
+            JEPRET
+          </button>
+          <button id="btn-stop-camera" type="button" class="tactile-btn liquid-glass rounded-full px-3 py-2 font-mono text-[10px] font-bold uppercase text-alertRed">
+            TUTUP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customizer Controls Glass Card -->
+    <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
+      <!-- Overlay Style Selector -->
+      <div>
+        <label class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-2">
+          GAYA OVERLAY KACA
+        </label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-fit-preset="MINIMAL" class="fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 nav-pill-active font-mono text-[10px] font-bold uppercase">
+            GLASS STAMP
+          </button>
+          <button type="button" data-fit-preset="BAR" class="fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 liquid-glass-subtle font-mono text-[10px] font-bold uppercase text-stone">
+            BOTTOM HUD PILL
+          </button>
+          <button type="button" data-fit-preset="EDITORIAL" class="fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 liquid-glass-subtle font-mono text-[10px] font-bold uppercase text-stone">
+            MINIMAL SPEC
+          </button>
+        </div>
+      </div>
+
+      <!-- Run Data Source -->
+      <div>
+        <label for="fit-run-select" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1.5">
+          DATA STATISTIK LARI
+        </label>
+        <select id="fit-run-select" class="w-full rounded-xl bg-charcoal/80 border border-tan/25 px-3.5 py-2.5 font-mono text-xs text-ink focus:outline-none focus:border-tanLight">
+          <option value="LATEST">OTOMATIS • CATATAN TERAKHIR</option>
+        </select>
+      </div>
+
+      <!-- Outfit & Shoe Tag -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="fit-gear-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1.5">
+            SEPATU &amp; OUTFIT
+          </label>
+          <input id="fit-gear-input" type="text" maxlength="38" value="ADIZERO SL2 • MOCHA SINGLET" class="w-full rounded-xl bg-charcoal/80 border border-tan/25 px-3.5 py-2 font-mono text-xs text-ink uppercase focus:outline-none focus:border-tanLight" />
+        </div>
+        <div>
+          <label for="fit-loc-input" class="block font-mono text-[10px] font-semibold tracking-widest text-stone uppercase mb-1.5">
+            LOKASI / CATATAN
+          </label>
+          <input id="fit-loc-input" type="text" maxlength="32" value="MORNING RUN • 27°C" class="w-full rounded-xl bg-charcoal/80 border border-tan/25 px-3.5 py-2 font-mono text-xs text-ink uppercase focus:outline-none focus:border-tanLight" />
+        </div>
+      </div>
+
+      <!-- Save & Export Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-save-fit" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-2xl py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-tanLight">
+          + SIMPAN KE GALERI FIT
+        </button>
+        <button id="btn-download-fit" type="button" class="tactile-btn liquid-btn-tan rounded-2xl py-3.5 px-4 font-display font-extrabold text-xs uppercase tracking-wider">
+          ↓ UNDUH PNG (1080×1920)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: RIWAYAT (RUN LOGBOOK & SAVED FIT GALLERY)                     -->
+  <!-- ===================================================================== -->
+  <main id="view-riwayat" class="hidden relative z-10 flex-1 flex-col max-w-3xl w-full mx-auto px-3 sm:px-4 pt-1 pb-dock-safe gap-3">
+    <!-- Segmented Glass Pill Switcher -->
+    <div class="liquid-glass rounded-full p-1.5 grid grid-cols-2 gap-1.5">
+      <button id="subtab-runs" type="button" class="tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active">
+        LOG LARI (<span id="count-runs">0</span>)
+      </button>
+      <button id="subtab-fits" type="button" class="tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink">
+        GALERI FIT (<span id="count-fits">0</span>)
+      </button>
+    </div>
+
+    <!-- Runs List -->
+    <div id="panel-runs" class="flex-1 flex flex-col gap-2.5">
+      <div id="empty-runs" class="liquid-glass rounded-3xl p-10 text-center flex flex-col items-center justify-center gap-3">
+        <div class="w-12 h-12 rounded-2xl liquid-glass-subtle flex items-center justify-center font-mono text-tanLight font-bold">
+          00
+        </div>
+        <div class="font-display font-bold text-base uppercase text-ink">BELUM ADA CATATAN LARI</div>
+        <p class="font-sans text-xs text-stone max-w-xs leading-relaxed">
+          Buka menu <span class="text-tanLight font-semibold">Lari</span> di bilah bawah untuk merekam rute dengan GPS atau mode simulasi.
+        </p>
+      </div>
+    </div>
+
+    <!-- Fit Check Gallery -->
+    <div id="panel-fits" class="hidden grid-cols-2 sm:grid-cols-3 gap-3"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: RUN DETAIL, 1-KM SPLITS & GPX / PNG EXPORT                     -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-obsidian/95 overflow-y-auto overscroll-contain px-3 sm:px-4 py-6" style="-webkit-overflow-scrolling: touch;">
+    <div class="max-w-3xl w-full mx-auto liquid-glass rounded-3xl overflow-hidden flex flex-col my-auto">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-tan/15 flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[10px] text-tanLight font-semibold tracking-widest uppercase" id="detail-date-tag">
+            LOG MAURUN
+          </div>
+          <h2 class="font-display font-bold text-base sm:text-lg uppercase text-ink" id="detail-title">
+            DETAIL LARI
+          </h2>
+        </div>
+        <button id="btn-close-detail" type="button" class="tactile-btn liquid-glass-subtle rounded-full px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-ink hover:border-tan/50">
+          ✕ TUTUP
+        </button>
+      </div>
+
+      <!-- Map -->
+      <div class="w-full h-56 sm:h-64 bg-[#080807] relative border-b border-tan/15">
+        <div id="detail-map" class="w-full h-full z-10"></div>
+      </div>
+
+      <!-- Telemetry Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 border-b border-tan/15">
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[10px] text-stone uppercase">JARAK</div>
+          <div id="detail-dist" class="font-mono font-extrabold text-lg sm:text-xl text-tanLight tabular-nums mt-0.5">0.00 KM</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[10px] text-stone uppercase">DURASI</div>
+          <div id="detail-dur" class="font-mono font-extrabold text-lg sm:text-xl text-ink tabular-nums mt-0.5">00:00:00</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[10px] text-stone uppercase">AVG PACE</div>
+          <div id="detail-pace" class="font-mono font-extrabold text-lg sm:text-xl text-ink tabular-nums mt-0.5">--:-- /KM</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3">
+          <div class="font-mono text-[10px] text-stone uppercase">KALORI</div>
+          <div id="detail-kcal" class="font-mono font-extrabold text-lg sm:text-xl text-ink tabular-nums mt-0.5">0 KCAL</div>
+        </div>
+      </div>
+
+      <!-- Export & Actions -->
+      <div class="p-4 border-b border-tan/15 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="btn-detail-fit" type="button" class="tactile-btn liquid-btn-tan rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider">
+          + FIT CHECK
+        </button>
+        <button id="btn-export-gpx" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider text-ink">
+          ↓ FILE .GPX
+        </button>
+        <button id="btn-export-png" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider text-tanLight">
+          ■ SHARE PNG
+        </button>
+        <button id="btn-delete-run" type="button" class="tactile-btn liquid-glass-subtle hover:border-alertRed/60 rounded-xl py-2.5 px-3 font-mono text-xs font-bold uppercase tracking-wider text-alertRed">
+          HAPUS
+        </button>
+      </div>
+
+      <!-- Splits Table -->
+      <div class="p-4">
+        <div class="font-mono text-[10px] font-semibold uppercase tracking-widest text-stone mb-2.5">
+          SPLIT PER KILOMETER
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl overflow-hidden">
+          <table class="w-full text-left border-collapse font-mono text-xs">
+            <thead>
+              <tr class="border-b border-tan/15 text-stone text-[10px] uppercase">
+                <th class="py-2.5 px-3.5">KM</th>
+                <th class="py-2.5 px-3.5">PACE</th>
+                <th class="py-2.5 px-3.5">WAKTU</th>
+              </tr>
+            </thead>
+            <tbody id="detail-splits-body" class="divide-y divide-tan/10 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen Canvas for Route Card -->
+  <canvas id="share-canvas" width="1080" height="1920" class="hidden"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- FIXED BOTTOM NAVIGATION DOCK (4 COLUMNS — ALWAYS ANCHORED AT BOTTOM)  -->
+  <!-- ===================================================================== -->
+  <nav id="bottom-nav-dock" style="position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom, 14px)); z-index: 45; pointer-events: none;" class="px-3 sm:px-4">
+    <div class="max-w-md mx-auto liquid-glass-nav rounded-full p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
+      <!-- TAB 1: BERANDA -->
+      <button type="button" data-nav="BERANDA" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 nav-pill-active">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">BERANDA</span>
+      </button>
+
+      <!-- TAB 2: LARI -->
+      <button type="button" data-nav="LARI" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 text-stone hover:text-ink">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">LARI</span>
+      </button>
+
+      <!-- TAB 3: FIT CHECK -->
+      <button type="button" data-nav="FIT" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 text-stone hover:text-ink">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">FIT CHECK</span>
+      </button>
+
+      <!-- TAB 4: RIWAYAT -->
+      <button type="button" data-nav="RIWAYAT" class="nav-tab-btn tactile-btn rounded-full py-2 px-1 flex flex-col items-center justify-center gap-1 text-stone hover:text-ink">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span class="font-mono text-[9px] font-bold tracking-wider uppercase">RIWAYAT</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MAURUN CORE APPLICATION & FIREBASE AUTH ENGINE                        -->
+  <!-- ===================================================================== -->
+  <!-- MAURUN CORE APPLICATION ENGINE                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const RUNS_STORAGE_KEY = 'maurun_runs_v1';
+      const FITS_STORAGE_KEY = 'maurun_fits_v1';
+      const MAX_ACCURACY_M = 35;
+      const MIN_MOVE_M = 2.5;
+      const MAX_SPEED_MPS = 11.5;
+
+      const state = {
+        activeTab: 'BERANDA',
+        status: 'IDLE',
+        isSimulating: false,
+        autoFollow: true,
+
+        watchId: null,
+        timerInterval: null,
+        simInterval: null,
+        wakeLock: null,
+
+        startTimeISO: null,
+        elapsedMs: 0,
+        lastTickTs: null,
+        distanceMeters: 0,
+        currentSpeedMps: 0,
+        coords: [],
+        splits: [],
+        lastSplitDistM: 0,
+        lastSplitElapsedMs: 0,
+
+        liveMap: null,
+        livePolyline: null,
+        runnerMarker: null,
+        startMarker: null,
+        detailMap: null,
+        detailPolyline: null,
+        selectedRunId: null,
+
+        simAnchor: { lat: -6.284210, lng: 107.170450 },
+        simAngle: 0,
+        simStep: 0,
+
+        cameraStream: null,
+        cameraFacing: 'environment',
+        fitBaseImage: null,
+        fitPreset: 'MINIMAL'
+      };
+
+      const el = {
+        btnGpsStatus: document.getElementById('btn-gps-status'),
+        gpsDot: document.getElementById('gps-dot'),
+        gpsText: document.getElementById('gps-text'),
+        toastBar: document.getElementById('toast-bar'),
+        toastMsg: document.getElementById('toast-msg'),
+        btnToastClose: document.getElementById('btn-toast-close'),
+
+        viewBeranda: document.getElementById('view-beranda'),
+        viewLari: document.getElementById('view-lari'),
+        viewFit: document.getElementById('view-fit'),
+        viewRiwayat: document.getElementById('view-riwayat'),
+
+        homeClock: document.getElementById('home-clock'),
+        homeTotalKm: document.getElementById('home-total-km'),
+        homeTotalRuns: document.getElementById('home-total-runs'),
+        homeAvgPace: document.getElementById('home-avg-pace'),
+        homeFitCount: document.getElementById('home-fit-count'),
+        homeLatestBox: document.getElementById('home-latest-box'),
+        quickStartGps: document.getElementById('quick-start-gps'),
+        quickStartSim: document.getElementById('quick-start-sim'),
+        quickFitCheck: document.getElementById('quick-fit-check'),
+        homeToRiwayat: document.getElementById('home-to-riwayat'),
+
+        trackerModeDot: document.getElementById('tracker-mode-dot'),
+        trackerModeText: document.getElementById('tracker-mode-text'),
+        btnToggleSim: document.getElementById('btn-toggle-sim'),
+        wakelockDot: document.getElementById('wakelock-dot'),
+        wakelockText: document.getElementById('wakelock-text'),
+        btnRecenter: document.getElementById('btn-recenter'),
+        recenterText: document.getElementById('recenter-text'),
+        coordReadout: document.getElementById('coord-readout'),
+        metricDistance: document.getElementById('metric-distance'),
+        metricDuration: document.getElementById('metric-duration'),
+        runStateBadge: document.getElementById('run-state-badge'),
+        metricCurrPace: document.getElementById('metric-curr-pace'),
+        metricAvgPace: document.getElementById('metric-avg-pace'),
+        metricCalories: document.getElementById('metric-calories'),
+        metricLastSplit: document.getElementById('metric-last-split'),
+        metricSplitKm: document.getElementById('metric-split-km'),
+        controlsIdle: document.getElementById('controls-idle'),
+        controlsRunning: document.getElementById('controls-running'),
+        controlsPaused: document.getElementById('controls-paused'),
+        btnStart: document.getElementById('btn-start'),
+        btnPause: document.getElementById('btn-pause'),
+        btnResume: document.getElementById('btn-resume'),
+        btnFinish: document.getElementById('btn-finish'),
+        finishHoldBar: document.getElementById('finish-hold-bar'),
+        finishBtnText: document.getElementById('finish-btn-text'),
+
+        btnOpenCamera: document.getElementById('btn-open-camera'),
+        inputFitFile: document.getElementById('input-fit-file'),
+        inputFitCapture: document.getElementById('input-fit-capture'),
+        fitVideo: document.getElementById('fit-video'),
+        fitPreviewCanvas: document.getElementById('fit-preview-canvas'),
+        cameraControlsBar: document.getElementById('camera-controls-bar'),
+        btnFlipCamera: document.getElementById('btn-flip-camera'),
+        btnSnapPhoto: document.getElementById('btn-snap-photo'),
+        btnStopCamera: document.getElementById('btn-stop-camera'),
+        fitRunSelect: document.getElementById('fit-run-select'),
+        fitGearInput: document.getElementById('fit-gear-input'),
+        fitLocInput: document.getElementById('fit-loc-input'),
+        btnSaveFit: document.getElementById('btn-save-fit'),
+        btnDownloadFit: document.getElementById('btn-download-fit'),
+
+        subtabRuns: document.getElementById('subtab-runs'),
+        subtabFits: document.getElementById('subtab-fits'),
+        countRuns: document.getElementById('count-runs'),
+        countFits: document.getElementById('count-fits'),
+        panelRuns: document.getElementById('panel-runs'),
+        panelFits: document.getElementById('panel-fits'),
+        emptyRuns: document.getElementById('empty-runs'),
+
+        detailModal: document.getElementById('detail-modal'),
+        btnCloseDetail: document.getElementById('btn-close-detail'),
+        detailDateTag: document.getElementById('detail-date-tag'),
+        detailTitle: document.getElementById('detail-title'),
+        detailDist: document.getElementById('detail-dist'),
+        detailDur: document.getElementById('detail-dur'),
+        detailPace: document.getElementById('detail-pace'),
+        detailKcal: document.getElementById('detail-kcal'),
+        detailSplitsBody: document.getElementById('detail-splits-body'),
+        btnDetailFit: document.getElementById('btn-detail-fit'),
+        btnExportGpx: document.getElementById('btn-export-gpx'),
+        btnExportPng: document.getElementById('btn-export-png'),
+        btnDeleteRun: document.getElementById('btn-delete-run'),
+        shareCanvas: document.getElementById('share-canvas')
+      };
+
+      function getRunsStorageKey() {
+        return RUNS_STORAGE_KEY;
+      }
+
+      function getFitsStorageKey() {
+        return FITS_STORAGE_KEY;
+      }
+
+      function toRad(deg) {
+        return (deg * Math.PI) / 180;
+      }
+
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+      }
+
+      function formatPace(secondsPerKm) {
+        if (!isFinite(secondsPerKm) || secondsPerKm <= 0 || secondsPerKm > 1800) {
+          return '--:--';
+        }
+        const mins = Math.floor(secondsPerKm / 60);
+        const secs = Math.floor(secondsPerKm % 60);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function showToast(msg) {
+        if (!el.toastBar || !el.toastMsg) return;
+        el.toastMsg.textContent = msg;
+        el.toastBar.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toastBar.classList.add('hidden'), 3200);
+      }
+
+      function updateClock() {
+        if (!el.homeClock) return;
+        const now = new Date();
+        el.homeClock.textContent = `${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`;
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+
+        [el.viewBeranda, el.viewLari, el.viewFit, el.viewRiwayat].forEach(v => {
+          if (!v) return;
+          v.classList.add('hidden');
+          v.classList.remove('flex');
+        });
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const isMatch = btn.dataset.nav === tabName;
+          if (isMatch) {
+            btn.classList.remove('text-stone');
+            btn.classList.add('nav-pill-active');
+          } else {
+            btn.classList.add('text-stone');
+            btn.classList.remove('nav-pill-active');
+          }
+        });
+
+        if (tabName === 'BERANDA') {
+          stopCameraStream();
+          el.viewBeranda.classList.remove('hidden');
+          el.viewBeranda.classList.add('flex');
+          renderBeranda();
+        } else if (tabName === 'LARI') {
+          stopCameraStream();
+          el.viewLari.classList.remove('hidden');
+          el.viewLari.classList.add('flex');
+          if (!state.liveMap) initLiveMap();
+          if (state.liveMap) setTimeout(() => state.liveMap.invalidateSize(), 60);
+        } else if (tabName === 'FIT') {
+          el.viewFit.classList.remove('hidden');
+          el.viewFit.classList.add('flex');
+          populateFitRunDropdown();
+          renderFitPreviewCanvas();
+        } else if (tabName === 'RIWAYAT') {
+          stopCameraStream();
+          el.viewRiwayat.classList.remove('hidden');
+          el.viewRiwayat.classList.add('flex');
+          renderRiwayat();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function probeGps(userTriggered = false) {
+        if (!('geolocation' in navigator)) {
+          el.gpsDot.className = 'w-2 h-2 rounded-full bg-alertRed';
+          el.gpsText.textContent = 'GPS: N/A';
+          if (userTriggered) showToast('BROWSER TIDAK MENDUKUNG GPS — PAKAI MODE SIMULASI');
+          return;
+        }
+
+        el.gpsDot.className = 'w-2 h-2 rounded-full bg-tan';
+        el.gpsText.textContent = 'GPS: MENCARI';
+
+        if (state.watchId !== null) navigator.geolocation.clearWatch(state.watchId);
+
+        state.watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (state.isSimulating) return;
+            const { latitude, longitude, accuracy, altitude, speed } = pos.coords;
+            const acc = Math.round(accuracy);
+
+            el.gpsDot.className = acc <= 20
+              ? 'w-2 h-2 rounded-full bg-tanLight shadow-[0_0_8px_#DFC29E]'
+              : 'w-2 h-2 rounded-full bg-tan';
+            el.gpsText.textContent = `GPS: ±${acc}M`;
+
+            state.simAnchor = { lat: latitude, lng: longitude };
+            el.coordReadout.textContent = `LAT ${latitude.toFixed(5)} • LON ${longitude.toFixed(5)}`;
+
+            if (state.runnerMarker) state.runnerMarker.setLatLng([latitude, longitude]);
+            if (state.autoFollow && state.liveMap) {
+              state.liveMap.setView([latitude, longitude], state.liveMap.getZoom(), { animate: false });
+            }
+
+            if (state.status === 'RUNNING') {
+              ingestPoint({
+                lat: latitude,
+                lng: longitude,
+                ele: altitude || 0,
+                accuracy,
+                speed,
+                timestamp: pos.timestamp || Date.now()
+              });
+            }
+          },
+          () => {
+            if (state.isSimulating) return;
+            el.gpsDot.className = 'w-2 h-2 rounded-full bg-alertRed';
+            el.gpsText.textContent = 'GPS: DIBLOKIR';
+            if (userTriggered) {
+              showToast('IZIN GPS DIBLOKIR SANDBOX — GUNAKAN SIMULASI');
+            }
+          },
+          { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+        );
+      }
+
+      function initLiveMap() {
+        if (typeof L === 'undefined') return;
+        state.liveMap = L.map('live-map', {
+          center: [state.simAnchor.lat, state.simAnchor.lng],
+          zoom: 16,
+          zoomControl: true,
+          attributionControl: true,
+          preferCanvas: true,
+          fadeAnimation: false,
+          zoomAnimation: false,
+          markerZoomAnimation: false
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 20,
+          updateWhenIdle: true
+        }).addTo(state.liveMap);
+
+        state.livePolyline = L.polyline([], {
+          color: '#DFC29E',
+          weight: 5,
+          opacity: 0.95,
+          lineJoin: 'round',
+          lineCap: 'round'
+        }).addTo(state.liveMap);
+
+        const reticleIcon = L.divIcon({
+          className: '',
+          html: '<div class="runner-reticle"><div class="runner-reticle-ring"></div><div class="runner-reticle-core"></div></div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+
+        state.runnerMarker = L.marker([state.simAnchor.lat, state.simAnchor.lng], {
+          icon: reticleIcon,
+          zIndexOffset: 1000
+        }).addTo(state.liveMap);
+
+        state.liveMap.on('dragstart', () => {
+          if (state.autoFollow) {
+            state.autoFollow = false;
+            updateAutoFollowUI();
+          }
+        });
+      }
+
+      function updateAutoFollowUI() {
+        el.recenterText.textContent = state.autoFollow ? 'AUTO-LOCK' : 'PUSATKAN';
+      }
+
+      function setSimulationMode(enable) {
+        state.isSimulating = enable;
+        if (enable) {
+          el.trackerModeDot.className = 'w-2 h-2 rounded-full bg-tanLight shadow-[0_0_8px_#DFC29E]';
+          el.trackerModeText.textContent = 'SIMULASI RUTE';
+          el.btnToggleSim.textContent = 'GPS ASLI';
+          el.gpsDot.className = 'w-2 h-2 rounded-full bg-tanLight';
+          el.gpsText.textContent = 'SIM: ±4M';
+          startSimLoop();
+        } else {
+          el.trackerModeDot.className = 'w-2 h-2 rounded-full bg-tan';
+          el.trackerModeText.textContent = 'GPS REAL-TIME';
+          el.btnToggleSim.textContent = 'SIMULASI';
+          stopSimLoop();
+          probeGps(true);
+        }
+      }
+
+      function startSimLoop() {
+        stopSimLoop();
+        state.simInterval = setInterval(() => {
+          if (!state.isSimulating) return;
+          state.simStep += 1;
+          if (state.simStep % 30 === 0) state.simAngle += Math.PI / 2;
+          else state.simAngle += (Math.random() - 0.5) * 0.05;
+
+          const stepMeters = 3.6 + (Math.random() - 0.5) * 0.3;
+          const dLat = (stepMeters * Math.cos(state.simAngle)) / 111320;
+          const dLng = (stepMeters * Math.sin(state.simAngle)) / (111320 * Math.cos(toRad(state.simAnchor.lat)));
+
+          state.simAnchor = {
+            lat: state.simAnchor.lat + dLat,
+            lng: state.simAnchor.lng + dLng
+          };
+
+          const { lat, lng } = state.simAnchor;
+          el.coordReadout.textContent = `SIM ${lat.toFixed(5)} • LON ${lng.toFixed(5)}`;
+
+          if (state.runnerMarker) state.runnerMarker.setLatLng([lat, lng]);
+          if (state.autoFollow && state.liveMap) {
+            state.liveMap.setView([lat, lng], state.liveMap.getZoom(), { animate: false });
+          }
+
+          if (state.status === 'RUNNING') {
+            ingestPoint({
+              lat,
+              lng,
+              ele: 18,
+              accuracy: 4,
+              speed: stepMeters,
+              timestamp: Date.now()
+            });
+          }
+        }, 1000);
+      }
+
+      function stopSimLoop() {
+        if (state.simInterval) {
+          clearInterval(state.simInterval);
+          state.simInterval = null;
+        }
+      }
+
+      function ingestPoint(pt) {
+        if (pt.accuracy > MAX_ACCURACY_M) return;
+
+        const prev = state.coords[state.coords.length - 1];
+        if (!prev) {
+          state.coords.push(pt);
+          if (state.livePolyline) state.livePolyline.addLatLng([pt.lat, pt.lng]);
+
+          if (state.liveMap) {
+            const startIcon = L.divIcon({
+              className: '',
+              html: '<div class="start-beacon"></div>',
+              iconSize: [12, 12],
+              iconAnchor: [6, 6]
+            });
+            if (state.startMarker) state.liveMap.removeLayer(state.startMarker);
+            state.startMarker = L.marker([pt.lat, pt.lng], { icon: startIcon }).addTo(state.liveMap);
+          }
+          return;
+        }
+
+        const deltaM = haversineMeters(prev.lat, prev.lng, pt.lat, pt.lng);
+        const deltaSec = Math.max(0.5, (pt.timestamp - prev.timestamp) / 1000);
+        const speedMps = deltaM / deltaSec;
+
+        if (deltaM < MIN_MOVE_M || speedMps > MAX_SPEED_MPS) return;
+
+        state.distanceMeters += deltaM;
+        state.currentSpeedMps = speedMps;
+        state.coords.push(pt);
+        if (state.livePolyline) state.livePolyline.addLatLng([pt.lat, pt.lng]);
+
+        const kmFloor = Math.floor(state.distanceMeters / 1000);
+        if (kmFloor > state.splits.length) {
+          const splitTimeMs = state.elapsedMs - state.lastSplitElapsedMs;
+          const splitPaceSec = splitTimeMs / 1000;
+          state.splits.push({
+            km: kmFloor,
+            splitTimeMs,
+            cumulativeMs: state.elapsedMs,
+            paceSecPerKm: splitPaceSec
+          });
+          state.lastSplitElapsedMs = state.elapsedMs;
+          state.lastSplitDistM = kmFloor * 1000;
+
+          el.metricLastSplit.textContent = formatPace(splitPaceSec);
+          el.metricSplitKm.textContent = `KM ${kmFloor}`;
+          showToast(`SPLIT KM ${kmFloor} • ${formatPace(splitPaceSec)} /KM`);
+        }
+
+        renderTelemetryHUD();
+      }
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          el.wakelockDot.className = 'w-1.5 h-1.5 rounded-full bg-tanLight';
+          el.wakelockText.textContent = 'LAYAR: AKTIF';
+          state.wakeLock.addEventListener('release', () => {
+            el.wakelockDot.className = 'w-1.5 h-1.5 rounded-full bg-stone';
+            el.wakelockText.textContent = 'LAYAR: STANDBY';
+          });
+        } catch (_) {}
+      }
+
+      async function releaseWakeLock() {
+        if (state.wakeLock) {
+          try { await state.wakeLock.release(); } catch (_) {}
+          state.wakeLock = null;
+        }
+      }
+
+      function renderTelemetryHUD() {
+        const distKm = state.distanceMeters / 1000;
+        el.metricDistance.textContent = distKm.toFixed(2);
+        el.metricDuration.textContent = formatDuration(state.elapsedMs);
+
+        const currPaceSec = state.currentSpeedMps > 0.3 ? 1000 / state.currentSpeedMps : 0;
+        el.metricCurrPace.textContent = state.status === 'RUNNING' ? formatPace(currPaceSec) : '--:--';
+
+        const elapsedSec = state.elapsedMs / 1000;
+        const avgPaceSec = distKm > 0.01 ? elapsedSec / distKm : 0;
+        el.metricAvgPace.textContent = formatPace(avgPaceSec);
+
+        el.metricCalories.textContent = Math.round(distKm * 65);
+      }
+
+      function updateControlsUI() {
+        el.controlsIdle.classList.add('hidden');
+        el.controlsRunning.classList.add('hidden');
+        el.controlsPaused.classList.add('hidden');
+
+        if (state.status === 'IDLE') {
+          document.body.classList.remove('is-running');
+          el.controlsIdle.classList.remove('hidden');
+          el.runStateBadge.textContent = 'SIAP';
+          el.runStateBadge.className = 'font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-stone uppercase';
+        } else if (state.status === 'RUNNING') {
+          document.body.classList.add('is-running');
+          el.controlsRunning.classList.remove('hidden');
+          el.runStateBadge.textContent = 'MEREKAM';
+          el.runStateBadge.className = 'font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-tan text-obsidian uppercase';
+        } else if (state.status === 'PAUSED') {
+          document.body.classList.remove('is-running');
+          el.controlsPaused.classList.remove('hidden');
+          el.runStateBadge.textContent = 'JEDA';
+          el.runStateBadge.className = 'font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-ink text-obsidian uppercase';
+        }
+      }
+
+      function startRun() {
+        state.status = 'RUNNING';
+        state.startTimeISO = new Date().toISOString();
+        state.elapsedMs = 0;
+        state.distanceMeters = 0;
+        state.currentSpeedMps = 0;
+        state.coords = [];
+        state.splits = [];
+        state.lastSplitDistM = 0;
+        state.lastSplitElapsedMs = 0;
+        state.lastTickTs = Date.now();
+
+        if (state.livePolyline) state.livePolyline.setLatLngs([]);
+        if (state.startMarker && state.liveMap) {
+          state.liveMap.removeLayer(state.startMarker);
+          state.startMarker = null;
+        }
+        el.metricLastSplit.textContent = '--:--';
+        el.metricSplitKm.textContent = 'KM 0';
+
+        ingestPoint({
+          lat: state.simAnchor.lat,
+          lng: state.simAnchor.lng,
+          ele: 15,
+          accuracy: 5,
+          speed: 0,
+          timestamp: Date.now()
+        });
+
+        requestWakeLock();
+        startTimer();
+        updateControlsUI();
+        renderTelemetryHUD();
+      }
+
+      function pauseRun() {
+        state.status = 'PAUSED';
+        state.currentSpeedMps = 0;
+        stopTimer();
+        updateControlsUI();
+        renderTelemetryHUD();
+      }
+
+      function resumeRun() {
+        state.status = 'RUNNING';
+        state.lastTickTs = Date.now();
+        requestWakeLock();
+        startTimer();
+        updateControlsUI();
+      }
+
+      function finishRun() {
+        stopTimer();
+        releaseWakeLock();
+
+        const distKm = state.distanceMeters / 1000;
+        const elapsedSec = state.elapsedMs / 1000;
+        const avgPaceSec = distKm > 0.005 ? elapsedSec / distKm : 0;
+
+        const remDist = state.distanceMeters - state.lastSplitDistM;
+        if (remDist > 50 && state.elapsedMs > state.lastSplitElapsedMs) {
+          const partMs = state.elapsedMs - state.lastSplitElapsedMs;
+          state.splits.push({
+            km: Number(distKm.toFixed(2)),
+            splitTimeMs: partMs,
+            cumulativeMs: state.elapsedMs,
+            paceSecPerKm: (partMs / 1000) / (remDist / 1000)
+          });
+        }
+
+        let savedId = null;
+        if (distKm >= 0.01 || state.elapsedMs >= 5000) {
+          savedId = 'MAURUN-' + Date.now();
+          const runs = loadRuns();
+          runs.unshift({
+            id: savedId,
+            dateISO: state.startTimeISO || new Date().toISOString(),
+            distanceMeters: state.distanceMeters,
+            elapsedMs: state.elapsedMs,
+            avgPaceSec,
+            calories: Math.round(distKm * 65),
+            coords: state.coords,
+            splits: state.splits,
+            isSimulated: state.isSimulating
+          });
+          localStorage.setItem(getRunsStorageKey(), JSON.stringify(runs));
+          showToast('CATATAN LARI TERSIMPAN');
+        } else {
+          showToast('SESI TERLALU SINGKAT — TIDAK DISIMPAN');
+        }
+
+        state.status = 'IDLE';
+        state.elapsedMs = 0;
+        state.distanceMeters = 0;
+        state.currentSpeedMps = 0;
+        state.coords = [];
+        state.splits = [];
+        if (state.livePolyline) state.livePolyline.setLatLngs([]);
+        if (state.startMarker && state.liveMap) {
+          state.liveMap.removeLayer(state.startMarker);
+          state.startMarker = null;
+        }
+        el.metricLastSplit.textContent = '--:--';
+        el.metricSplitKm.textContent = 'KM 0';
+        updateControlsUI();
+        renderTelemetryHUD();
+
+        if (savedId) {
+          switchTab('RIWAYAT');
+          openRunDetail(savedId);
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.lastTickTs = Date.now();
+        state.timerInterval = setInterval(() => {
+          const now = Date.now();
+          state.elapsedMs += now - state.lastTickTs;
+          state.lastTickTs = now;
+          renderTelemetryHUD();
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function setupHoldToFinish() {
+        let timer = null;
+        const DURATION = 900;
+
+        const startHold = (e) => {
+          e.preventDefault();
+          el.finishBtnText.textContent = 'MENYIMPAN...';
+          el.finishHoldBar.style.transition = `transform ${DURATION}ms linear`;
+          el.finishHoldBar.style.transform = 'scaleX(1)';
+          timer = setTimeout(() => {
+            resetHold();
+            finishRun();
+          }, DURATION);
+        };
+
+        const cancelHold = () => {
+          if (timer) { clearTimeout(timer); timer = null; }
+          resetHold();
+        };
+
+        const resetHold = () => {
+          el.finishBtnText.textContent = 'TAHAN SELESAI';
+          el.finishHoldBar.style.transition = 'transform 0.15s ease';
+          el.finishHoldBar.style.transform = 'scaleX(0)';
+        };
+
+        el.btnFinish.addEventListener('mousedown', startHold);
+        el.btnFinish.addEventListener('touchstart', startHold, { passive: false });
+        el.btnFinish.addEventListener('mouseup', cancelHold);
+        el.btnFinish.addEventListener('mouseleave', cancelHold);
+        el.btnFinish.addEventListener('touchend', cancelHold);
+        el.btnFinish.addEventListener('touchcancel', cancelHold);
+      }
+
+      // -----------------------------------------------------------------------
+      // FIT CHECK STUDIO (MULTI-FALLBACK CAMERA + GALLERY)
+      // -----------------------------------------------------------------------
+      async function startFitCamera() {
+        stopCameraStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('MEMBUKA KAMERA PERANGKAT...');
+          if (el.inputFitCapture) el.inputFitCapture.click();
+          return;
+        }
+
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.cameraFacing },
+            audio: false
+          });
+        } catch (_) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false
+            });
+          } catch (_) {
+            stream = null;
+          }
+        }
+
+        if (!stream) {
+          showToast('MEMBUKA KAMERA BAWAAN HP...');
+          if (el.inputFitCapture) el.inputFitCapture.click();
+          return;
+        }
+
+        try {
+          state.cameraStream = stream;
+          el.fitVideo.srcObject = stream;
+          await el.fitVideo.play();
+          el.fitVideo.classList.remove('hidden');
+          el.fitPreviewCanvas.classList.add('hidden');
+          el.cameraControlsBar.classList.remove('hidden');
+        } catch (_) {
+          stopCameraStream();
+          if (el.inputFitCapture) el.inputFitCapture.click();
+        }
+      }
+
+      function stopCameraStream() {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach(t => t.stop());
+          state.cameraStream = null;
+        }
+        if (el.fitVideo) {
+          el.fitVideo.srcObject = null;
+          el.fitVideo.classList.add('hidden');
+        }
+        if (el.fitPreviewCanvas) el.fitPreviewCanvas.classList.remove('hidden');
+        if (el.cameraControlsBar) el.cameraControlsBar.classList.add('hidden');
+      }
+
+      function snapFitPhoto() {
+        if (!state.cameraStream) return;
+        const c = document.createElement('canvas');
+        c.width = el.fitVideo.videoWidth || 1080;
+        c.height = el.fitVideo.videoHeight || 1920;
+        c.getContext('2d').drawImage(el.fitVideo, 0, 0, c.width, c.height);
+        const img = new Image();
+        img.onload = () => {
+          state.fitBaseImage = img;
+          stopCameraStream();
+          renderFitPreviewCanvas();
+          showToast('FOTO FIT DIAMBIL');
+        };
+        img.src = c.toDataURL('image/jpeg', 0.9);
+      }
+
+      function handleFitFile(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.fitBaseImage = img;
+            stopCameraStream();
+            renderFitPreviewCanvas();
+            showToast('FOTO OUTFIT DIMUAT');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      }
+
+      function populateFitRunDropdown(preselectId = null) {
+        const runs = loadRuns();
+        el.fitRunSelect.innerHTML = '';
+
+        if (runs.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = 'DEMO';
+          opt.textContent = 'CONTOH • 5.00 KM • 04:48 /KM';
+          el.fitRunSelect.appendChild(opt);
+          return;
+        }
+
+        runs.forEach((r, i) => {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          const dStr = new Date(r.dateISO).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }).toUpperCase();
+          opt.textContent = `${i === 0 ? '[TERBARU] ' : ''}${dStr} — ${(r.distanceMeters / 1000).toFixed(2)} KM • ${formatPace(r.avgPaceSec)} /KM`;
+          el.fitRunSelect.appendChild(opt);
+        });
+
+        if (preselectId) el.fitRunSelect.value = preselectId;
+      }
+
+      function getFitMetrics() {
+        const runs = loadRuns();
+        const found = runs.find(r => r.id === el.fitRunSelect.value) || runs[0];
+        if (!found) {
+          return {
+            dist: '5.00 KM',
+            pace: '04:48 /KM',
+            dur: '00:24:00',
+            date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+          };
+        }
+        return {
+          dist: `${(found.distanceMeters / 1000).toFixed(2)} KM`,
+          pace: `${formatPace(found.avgPaceSec)} /KM`,
+          dur: formatDuration(found.elapsedMs),
+          date: new Date(found.dateISO).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+        };
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+      }
+
+      function renderFitPreviewCanvas() {
+        const canvas = el.fitPreviewCanvas;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        ctx.fillStyle = '#0B0B0A';
+        ctx.fillRect(0, 0, W, H);
+
+        if (state.fitBaseImage) {
+          const img = state.fitBaseImage;
+          const scale = Math.max(W / img.width, H / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          ctx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+
+          const topGrad = ctx.createLinearGradient(0, 0, 0, 380);
+          topGrad.addColorStop(0, 'rgba(11,11,10,0.78)');
+          topGrad.addColorStop(1, 'rgba(11,11,10,0)');
+          ctx.fillStyle = topGrad;
+          ctx.fillRect(0, 0, W, 380);
+
+          const botGrad = ctx.createLinearGradient(0, H - 580, 0, H);
+          botGrad.addColorStop(0, 'rgba(11,11,10,0)');
+          botGrad.addColorStop(1, 'rgba(11,11,10,0.88)');
+          ctx.fillStyle = botGrad;
+          ctx.fillRect(0, H - 580, W, 580);
+        } else {
+          const orb = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.45, 520);
+          orb.addColorStop(0, 'rgba(200, 169, 134, 0.22)');
+          orb.addColorStop(1, 'rgba(11, 11, 10, 0)');
+          ctx.fillStyle = orb;
+          ctx.fillRect(0, 0, W, H);
+
+          drawRoundedRect(ctx, W / 2 - 230, H / 2 - 140, 460, 260, 44);
+          ctx.fillStyle = 'rgba(28, 25, 22, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(223, 194, 158, 0.35)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#F6F2EC';
+          ctx.font = '700 30px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('KAMERA / GALERI', W / 2, H / 2 - 16);
+          ctx.fillStyle = '#C8A986';
+          ctx.font = '500 22px "JetBrains Mono", monospace';
+          ctx.fillText('MAURUN GLASS VIEWFINDER', W / 2, H / 2 + 28);
+          ctx.textAlign = 'left';
+        }
+
+        const m = getFitMetrics();
+        const gear = (el.fitGearInput.value || 'RUN FIT').toUpperCase();
+        const loc = (el.fitLocInput.value || 'MAURUN').toUpperCase();
+
+        drawRoundedRect(ctx, 56, 64, 340, 84, 42);
+        ctx.fillStyle = 'rgba(18, 17, 15, 0.68)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(223, 194, 158, 0.42)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#F6F2EC';
+        ctx.font = '800 38px "Syne", sans-serif';
+        ctx.fillText('MAURUN', 100, 119);
+
+        ctx.fillStyle = '#DFC29E';
+        ctx.font = '600 24px "JetBrains Mono", monospace';
+        ctx.fillText(`FIT ARCHIVE • ${m.date}`, 64, 196);
+
+        if (state.fitPreset === 'MINIMAL') {
+          drawRoundedRect(ctx, 56, H - 420, W - 112, 340, 48);
+          ctx.fillStyle = 'rgba(20, 18, 16, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(223, 194, 158, 0.42)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#DFC29E';
+          ctx.font = '800 104px "JetBrains Mono", monospace';
+          ctx.fillText(m.dist, 102, H - 275);
+
+          ctx.fillStyle = '#F6F2EC';
+          ctx.font = '700 38px "JetBrains Mono", monospace';
+          ctx.fillText(`${m.pace}  •  ${m.dur}`, 102, H - 202);
+
+          ctx.fillStyle = '#C8A986';
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText(`GEAR • ${gear}`, 102, H - 134);
+        } else if (state.fitPreset === 'BAR') {
+          drawRoundedRect(ctx, 48, H - 410, W - 96, 336, 48);
+          ctx.fillStyle = 'rgba(18, 16, 14, 0.78)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(223, 194, 158, 0.38)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#A49B8E';
+          ctx.font = '700 22px "JetBrains Mono", monospace';
+          ctx.fillText('JARAK', 92, H - 342);
+          ctx.fillText('AVG PACE', 435, H - 342);
+          ctx.fillText('WAKTU', 770, H - 342);
+
+          ctx.fillStyle = '#DFC29E';
+          ctx.font = '800 58px "JetBrains Mono", monospace';
+          ctx.fillText(m.dist.replace(' KM', ''), 92, H - 268);
+
+          ctx.fillStyle = '#F6F2EC';
+          ctx.fillText(m.pace.replace(' /KM', ''), 435, H - 268);
+          ctx.fillText(m.dur, 770, H - 268);
+
+          ctx.strokeStyle = 'rgba(200, 169, 134, 0.22)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(92, H - 224);
+          ctx.lineTo(W - 92, H - 224);
+          ctx.stroke();
+
+          ctx.fillStyle = '#DFC29E';
+          ctx.font = '700 26px "JetBrains Mono", monospace';
+          ctx.fillText(`FIT • ${gear}`, 92, H - 160);
+
+          ctx.fillStyle = '#A49B8E';
+          ctx.font = '500 22px "JetBrains Mono", monospace';
+          ctx.fillText(`${loc}  •  by Liant Graph`, 92, H - 110);
+        } else if (state.fitPreset === 'EDITORIAL') {
+          drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 56);
+          ctx.strokeStyle = 'rgba(223, 194, 158, 0.45)';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          drawRoundedRect(ctx, 64, H - 310, W - 128, 236, 40);
+          ctx.fillStyle = 'rgba(18, 17, 15, 0.76)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(223, 194, 158, 0.35)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#F6F2EC';
+          ctx.font = '800 50px "JetBrains Mono", monospace';
+          ctx.fillText(`${m.dist} @ ${m.pace}`, 100, H - 224);
+
+          ctx.fillStyle = '#DFC29E';
+          ctx.font = '700 26px "JetBrains Mono", monospace';
+          ctx.fillText(`GEAR: ${gear}`, 100, H - 158);
+
+          ctx.fillStyle = '#A49B8E';
+          ctx.font = '600 22px "JetBrains Mono", monospace';
+          ctx.fillText(`${loc} • ${m.dur}`, 100, H - 108);
+        }
+      }
+
+      function saveFitToGallery() {
+        renderFitPreviewCanvas();
+        const dataUrl = el.fitPreviewCanvas.toDataURL('image/jpeg', 0.85);
+        const fits = loadFits();
+        fits.unshift({
+          id: 'FIT-' + Date.now(),
+          dateISO: new Date().toISOString(),
+          gear: el.fitGearInput.value || 'RUN FIT',
+          imageDataUrl: dataUrl
+        });
+        localStorage.setItem(getFitsStorageKey(), JSON.stringify(fits.slice(0, 12)));
+        showToast('DISIMPAN KE GALERI FIT');
+      }
+
+      function downloadFitPng() {
+        renderFitPreviewCanvas();
+        const a = document.createElement('a');
+        a.href = el.fitPreviewCanvas.toDataURL('image/png');
+        a.download = `MAURUN_FIT_${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('FOTO FIT PNG DIUNDUH');
+      }
+
+      function loadRuns() {
+        try {
+          const raw = localStorage.getItem(getRunsStorageKey());
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function loadFits() {
+        try {
+          const raw = localStorage.getItem(getFitsStorageKey());
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function renderBeranda() {
+        const runs = loadRuns();
+        const fits = loadFits();
+
+        const totalM = runs.reduce((acc, r) => acc + (r.distanceMeters || 0), 0);
+        const totalMs = runs.reduce((acc, r) => acc + (r.elapsedMs || 0), 0);
+        const totalKm = totalM / 1000;
+
+        el.homeTotalKm.textContent = totalKm.toFixed(2);
+        el.homeTotalRuns.textContent = runs.length;
+        el.homeAvgPace.textContent = totalKm > 0.01 ? formatPace((totalMs / 1000) / totalKm) : '--:--';
+        el.homeFitCount.textContent = fits.length;
+
+        if (runs.length === 0) {
+          el.homeLatestBox.innerHTML = `
+            <div class="font-sans text-xs text-stone">
+              Belum ada catatan lari tersimpan. Ketuk <span class="text-tanLight font-semibold">Mulai Lari Sekarang</span> untuk merekam sesi pertama.
+            </div>
+          `;
+          return;
+        }
+
+        const latest = runs[0];
+        const dStr = new Date(latest.dateISO).toLocaleDateString('id-ID', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).toUpperCase();
+
+        el.homeLatestBox.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-mono text-[10px] text-tanLight font-semibold uppercase tracking-wider">
+                ${dStr} ${latest.isSimulated ? '• SIMULASI' : '• GPS RECORD'}
+              </div>
+              <div class="font-display font-bold text-base uppercase text-ink mt-0.5">
+                ${(latest.distanceMeters / 1000).toFixed(2)} KM — ${formatPace(latest.avgPaceSec)} /KM
+              </div>
+            </div>
+            <button id="btn-inspect-latest" type="button" class="tactile-btn liquid-glass-subtle hover:border-tan/50 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase text-ink">
+              LIHAT DETAIL →
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btn-inspect-latest').addEventListener('click', () => {
+          switchTab('RIWAYAT');
+          openRunDetail(latest.id);
+        });
+      }
+
+      function renderRiwayat() {
+        const runs = loadRuns();
+        const fits = loadFits();
+
+        el.countRuns.textContent = runs.length;
+        el.countFits.textContent = fits.length;
+
+        Array.from(el.panelRuns.children).forEach(c => {
+          if (c.id !== 'empty-runs') c.remove();
+        });
+
+        if (runs.length === 0) {
+          el.emptyRuns.classList.remove('hidden');
+        } else {
+          el.emptyRuns.classList.add('hidden');
+          runs.forEach((run, idx) => {
+            const d = new Date(run.dateISO);
+            const dateStr = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+            const timeStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'tactile-btn liquid-glass rounded-3xl w-full text-left p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+            item.innerHTML = `
+              <div class="flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-full liquid-glass-subtle font-mono text-[10px] font-bold text-tanLight">#${String(runs.length - idx).padStart(2, '0')}</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-sm uppercase text-ink">${dateStr} • ${timeStr}</span>
+                    ${run.isSimulated ? '<span class="font-mono text-[9px] px-2 py-0.5 rounded-full liquid-glass-subtle text-tanLight uppercase">SIM</span>' : ''}
+                  </div>
+                  <div class="font-mono text-[11px] text-stone mt-1">
+                    ${run.coords ? run.coords.length : 0} TITIK GPS • ${run.calories || 0} KCAL
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 border-t sm:border-t-0 border-tan/15 pt-2.5 sm:pt-0 font-mono tabular-nums">
+                <div>
+                  <div class="text-[9px] text-stone uppercase">JARAK</div>
+                  <div class="text-sm font-bold text-tanLight">${(run.distanceMeters / 1000).toFixed(2)} KM</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-stone uppercase">PACE</div>
+                  <div class="text-sm font-bold text-ink">${formatPace(run.avgPaceSec)}</div>
+                </div>
+                <div>
+                  <div class="text-[9px] text-stone uppercase">WAKTU</div>
+                  <div class="text-sm font-bold text-ink">${formatDuration(run.elapsedMs)}</div>
+                </div>
+              </div>
+            `;
+            item.addEventListener('click', () => openRunDetail(run.id));
+            el.panelRuns.appendChild(item);
+          });
+        }
+
+        el.panelFits.innerHTML = '';
+        if (fits.length === 0) {
+          el.panelFits.innerHTML = `
+            <div class="col-span-full liquid-glass rounded-3xl p-8 text-center font-sans text-xs text-stone">
+              Belum ada foto Fit Check tersimpan. Buka tab <span class="text-tanLight font-semibold">Fit Check</span> di bilah bawah.
+            </div>
+          `;
+        } else {
+          fits.forEach(fit => {
+            const card = document.createElement('div');
+            card.className = 'liquid-glass rounded-2xl p-2.5 flex flex-col gap-2';
+            card.innerHTML = `
+              <img src="${fit.imageDataUrl}" alt="Fit Check" class="w-full aspect-[9/16] object-cover rounded-xl border border-tan/20" />
+              <div class="font-mono text-[10px] font-bold text-ink truncate px-1">${fit.gear}</div>
+              <a href="${fit.imageDataUrl}" download="${fit.id}.jpg" class="tactile-btn liquid-glass-subtle rounded-xl block text-center py-2 font-mono text-[10px] font-bold uppercase text-tanLight">
+                ↓ UNDUH
+              </a>
+            `;
+            el.panelFits.appendChild(card);
+          });
+        }
+      }
+
+      function openRunDetail(runId) {
+        const run = loadRuns().find(r => r.id === runId);
+        if (!run) return;
+        state.selectedRunId = run.id;
+
+        const d = new Date(run.dateISO);
+        el.detailDateTag.textContent = `${run.id} • ${d.toLocaleDateString('id-ID', { dateStyle: 'full' }).toUpperCase()}`;
+        el.detailTitle.textContent = `SESI LARI ${(run.distanceMeters / 1000).toFixed(2)} KM`;
+        el.detailDist.textContent = `${(run.distanceMeters / 1000).toFixed(2)} KM`;
+        el.detailDur.textContent = formatDuration(run.elapsedMs);
+        el.detailPace.textContent = `${formatPace(run.avgPaceSec)} /KM`;
+        el.detailKcal.textContent = `${run.calories || 0} KCAL`;
+
+        el.detailSplitsBody.innerHTML = '';
+        if (run.splits && run.splits.length > 0) {
+          run.splits.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="py-2.5 px-3.5 font-bold text-tanLight">${s.km} KM</td>
+              <td class="py-2.5 px-3.5 text-ink">${formatPace(s.paceSecPerKm)} /KM</td>
+              <td class="py-2.5 px-3.5 text-stone">${formatDuration(s.cumulativeMs)}</td>
+            `;
+            el.detailSplitsBody.appendChild(tr);
+          });
+        } else {
+          el.detailSplitsBody.innerHTML = `
+            <tr><td colspan="3" class="py-3.5 px-3.5 text-stone text-center">Belum ada split 1 KM penuh.</td></tr>
+          `;
+        }
+
+        el.detailModal.classList.remove('hidden');
+
+        setTimeout(() => {
+          if (typeof L === 'undefined') return;
+          if (!state.detailMap) {
+            state.detailMap = L.map('detail-map', {
+              zoomControl: true,
+              attributionControl: false,
+              preferCanvas: true,
+              fadeAnimation: false,
+              zoomAnimation: false
+            });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+              subdomains: 'abcd',
+              maxZoom: 20
+            }).addTo(state.detailMap);
+          }
+
+          state.detailMap.invalidateSize();
+          if (state.detailPolyline) state.detailMap.removeLayer(state.detailPolyline);
+
+          if (run.coords && run.coords.length > 0) {
+            const latLngs = run.coords.map(c => [c.lat, c.lng]);
+            state.detailPolyline = L.polyline(latLngs, { color: '#DFC29E', weight: 5, opacity: 1 }).addTo(state.detailMap);
+            if (latLngs.length > 1) {
+              state.detailMap.fitBounds(state.detailPolyline.getBounds(), { padding: [30, 30] });
+            } else {
+              state.detailMap.setView(latLngs[0], 16);
+            }
+          }
+        }, 60);
+      }
+
+      function exportSelectedGpx() {
+        const run = loadRuns().find(r => r.id === state.selectedRunId);
+        if (!run || !run.coords || run.coords.length === 0) {
+          showToast('TIDAK ADA KOORDINAT UNTUK GPX');
+          return;
+        }
+        const trkpts = run.coords
+          .map(pt => `      <trkpt lat="${pt.lat.toFixed(7)}" lon="${pt.lng.toFixed(7)}"><ele>${(pt.ele || 0).toFixed(1)}</ele><time>${new Date(pt.timestamp).toISOString()}</time></trkpt>`)
+          .join('\n');
+
+        const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="MAURUN by Liant Graph" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>MAURUN ${(run.distanceMeters / 1000).toFixed(2)} km</name><time>${run.dateISO}</time></metadata>
+  <trk><name>${run.id}</name><type>running</type><trkseg>\n${trkpts}\n    </trkseg></trk>
+</gpx>`;
+
+        const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${run.id}.gpx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('FILE .GPX DIUNDUH');
+      }
+
+      function exportSelectedPng() {
+        const run = loadRuns().find(r => r.id === state.selectedRunId);
+        if (!run) return;
+
+        const canvas = el.shareCanvas;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        ctx.fillStyle = '#0B0B0A';
+        ctx.fillRect(0, 0, W, H);
+
+        const glow = ctx.createRadialGradient(W * 0.3, H * 0.25, 40, W * 0.3, H * 0.25, 680);
+        glow.addColorStop(0, 'rgba(200, 169, 134, 0.24)');
+        glow.addColorStop(1, 'rgba(11, 11, 10, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 64);
+        ctx.fillStyle = 'rgba(24, 22, 19, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(223, 194, 158, 0.38)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#F6F2EC';
+        ctx.font = '800 54px "Syne", sans-serif';
+        ctx.fillText('MAURUN', 92, 148);
+
+        const dStr = new Date(run.dateISO).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+        ctx.fillStyle = '#A49B8E';
+        ctx.font = '600 26px "JetBrains Mono", monospace';
+        ctx.fillText(`TELEMETRY • ${dStr}`, 92, 212);
+
+        if (run.coords && run.coords.length > 1) {
+          let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+          run.coords.forEach(c => {
+            if (c.lat < minLat) minLat = c.lat;
+            if (c.lat > maxLat) maxLat = c.lat;
+            if (c.lng < minLng) minLng = c.lng;
+            if (c.lng > maxLng) maxLng = c.lng;
+          });
+          const boxX = 110, boxY = 340, boxW = W - 220, boxH = 740;
+          const latSpan = Math.max(0.0005, maxLat - minLat);
+          const lngSpan = Math.max(0.0005, maxLng - minLng);
+          const scale = Math.min(boxW / lngSpan, boxH / latSpan);
+          const offsetX = boxX + (boxW - lngSpan * scale) / 2;
+          const offsetY = boxY + (boxH - latSpan * scale) / 2;
+
+          ctx.strokeStyle = '#DFC29E';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          run.coords.forEach((c, idx) => {
+            const x = offsetX + (c.lng - minLng) * scale;
+            const y = offsetY + (maxLat - c.lat) * scale;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#A49B8E';
+        ctx.font = '700 28px "JetBrains Mono", monospace';
+        ctx.fillText('JARAK TEMPUH', 92, 1230);
+        ctx.fillStyle = '#DFC29E';
+        ctx.font = '800 152px "JetBrains Mono", monospace';
+        ctx.fillText(`${(run.distanceMeters / 1000).toFixed(2)}`, 88, 1390);
+        ctx.fillStyle = '#F6F2EC';
+        ctx.font = '700 40px "JetBrains Mono", monospace';
+        ctx.fillText('KILOMETER', 92, 1455);
+
+        ctx.fillStyle = '#A49B8E';
+        ctx.font = '700 26px "JetBrains Mono", monospace';
+        ctx.fillText('DURASI', 92, 1590);
+        ctx.fillText('AVG PACE', 560, 1590);
+        ctx.fillStyle = '#F6F2EC';
+        ctx.font = '800 64px "JetBrains Mono", monospace';
+        ctx.fillText(formatDuration(run.elapsedMs), 92, 1672);
+        ctx.fillText(`${formatPace(run.avgPaceSec)}/KM`, 560, 1672);
+
+        ctx.fillStyle = '#A49B8E';
+        ctx.font = '500 22px "JetBrains Mono", monospace';
+        ctx.fillText('MAURUN • by Liant Graph', 92, 1785);
+
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `${run.id}_CARD.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('SHARE CARD PNG DIUNDUH');
+      }
+
+      function init() {
+        updateClock();
+        setInterval(updateClock, 15000);
+        probeGps(false);
+        setupHoldToFinish();
+        renderBeranda();
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+        });
+
+        el.btnGpsStatus.addEventListener('click', () => {
+          if (state.isSimulating) {
+            showToast('MODE SIMULASI SEDANG AKTIF');
+            return;
+          }
+          probeGps(true);
+        });
+        el.btnToastClose.addEventListener('click', () => el.toastBar.classList.add('hidden'));
+
+        el.quickStartGps.addEventListener('click', () => {
+          setSimulationMode(false);
+          switchTab('LARI');
+        });
+        el.quickStartSim.addEventListener('click', () => {
+          setSimulationMode(true);
+          switchTab('LARI');
+          showToast('MODE SIMULASI SIAP — KETUK MULAI LARI');
+        });
+        el.quickFitCheck.addEventListener('click', () => switchTab('FIT'));
+        el.homeToRiwayat.addEventListener('click', () => switchTab('RIWAYAT'));
+
+        el.btnToggleSim.addEventListener('click', () => setSimulationMode(!state.isSimulating));
+        el.btnRecenter.addEventListener('click', () => {
+          state.autoFollow = true;
+          updateAutoFollowUI();
+          if (state.liveMap) state.liveMap.setView([state.simAnchor.lat, state.simAnchor.lng], 17, { animate: false });
+        });
+        el.btnStart.addEventListener('click', startRun);
+        el.btnPause.addEventListener('click', pauseRun);
+        el.btnResume.addEventListener('click', resumeRun);
+
+        el.btnOpenCamera.addEventListener('click', startFitCamera);
+        el.inputFitFile.addEventListener('change', handleFitFile);
+        if (el.inputFitCapture) el.inputFitCapture.addEventListener('change', handleFitFile);
+        el.btnSnapPhoto.addEventListener('click', snapFitPhoto);
+        el.btnStopCamera.addEventListener('click', stopCameraStream);
+        el.btnFlipCamera.addEventListener('click', () => {
+          state.cameraFacing = state.cameraFacing === 'environment' ? 'user' : 'environment';
+          startFitCamera();
+        });
+
+        document.querySelectorAll('.fit-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.fitPreset = btn.dataset.fitPreset;
+            document.querySelectorAll('.fit-preset-btn').forEach(b => {
+              b.className = 'fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 liquid-glass-subtle font-mono text-[10px] font-bold uppercase text-stone';
+            });
+            btn.className = 'fit-preset-btn tactile-btn rounded-xl py-2.5 px-2 nav-pill-active font-mono text-[10px] font-bold uppercase';
+            renderFitPreviewCanvas();
+          });
+        });
+
+        el.fitRunSelect.addEventListener('change', renderFitPreviewCanvas);
+        el.fitGearInput.addEventListener('input', renderFitPreviewCanvas);
+        el.fitLocInput.addEventListener('input', renderFitPreviewCanvas);
+        el.btnSaveFit.addEventListener('click', saveFitToGallery);
+        el.btnDownloadFit.addEventListener('click', downloadFitPng);
+
+        el.subtabRuns.addEventListener('click', () => {
+          el.panelRuns.classList.remove('hidden');
+          el.panelFits.classList.add('hidden');
+          el.panelFits.classList.remove('grid');
+          el.subtabRuns.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active';
+          el.subtabFits.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink';
+        });
+        el.subtabFits.addEventListener('click', () => {
+          el.panelRuns.classList.add('hidden');
+          el.panelFits.classList.remove('hidden');
+          el.panelFits.classList.add('grid');
+          el.subtabFits.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider nav-pill-active';
+          el.subtabRuns.className = 'tactile-btn rounded-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider text-stone hover:text-ink';
+        });
+
+        el.btnCloseDetail.addEventListener('click', () => el.detailModal.classList.add('hidden'));
+        el.btnDetailFit.addEventListener('click', () => {
+          el.detailModal.classList.add('hidden');
+          switchTab('FIT');
+          populateFitRunDropdown(state.selectedRunId);
+          renderFitPreviewCanvas();
+        });
+        el.btnExportGpx.addEventListener('click', exportSelectedGpx);
+        el.btnExportPng.addEventListener('click', exportSelectedPng);
+        el.btnDeleteRun.addEventListener('click', () => {
+          if (!state.selectedRunId) return;
+          const runs = loadRuns().filter(r => r.id !== state.selectedRunId);
+          localStorage.setItem(getRunsStorageKey(), JSON.stringify(runs));
+          el.detailModal.classList.add('hidden');
+          renderRiwayat();
+          renderBeranda();
+          showToast('CATATAN LARI DIHAPUS');
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -147,5 +2452,7 @@
       }
     });
   </script>
+</body>
+</html>
 </body>
 </html>
